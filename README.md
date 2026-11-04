@@ -8,7 +8,7 @@
 **English summary** — An Electron + TypeScript desktop tool that automates mass production of interactive learning
 activities in four subjects. Planning PDFs, figma screens and assets go in; a headless Claude Code agent writes the
 activity code into the target repo. A type check, a study-code identity check and a missing-file check gate the result
-and send failures back for up to three retries, while 132 JSON module specs add advisory findings. The human then
+and send failures back for up to three retries, while 134 JSON module specs add advisory findings. The human then
 reviews, commits and merges to main from the app.
 It also collects sounds, animations and videos from the in-house file share by naming rules, regression-tests shared
 game modules by auto-playing finished activities in hidden windows (timers injected over CDP, 8x clock), and ships as
@@ -120,7 +120,7 @@ Claude 가 모르는 것을 물으면 오른쪽에 질문이 뜨고, 글이나 �
 | 관리 | 기능 목록 |
 |---|---|
 | ![관리](docs/screenshots/08-manage.png) | ![기능](docs/screenshots/09-features.png) |
-| 호 저장소마다 커밋 안 한 파일과 원격과의 차이, 호별 받을 리소스, 완성본 전체 스펙 검사 결과를 한 화면에서 봅니다. 사진 뒤에 「모듈 회귀 검사」가 더해져 요약 카드가 다섯 장이 되었습니다. | 앱의 기능을 한 줄씩 적고, 기능마다 어느 파일이 맡는지 함께 보여 줍니다. 기능을 더하거나 걷으면 이 목록도 같은 커밋에서 고칩니다. 사진은 56줄이던 때이고, 1.10.0 에는 81줄(걷어 낸 기능의 기록 2줄과 「자동화하기 어려운 것」 7줄 포함)입니다. |
+| 호 저장소마다 커밋 안 한 파일과 원격과의 차이, 호별 받을 리소스, 완성본 전체 스펙 검사 결과를 한 화면에서 봅니다. 사진 뒤에 「모듈 회귀 검사」가 더해져 요약 카드가 다섯 장이 되었습니다. | 앱의 기능을 한 줄씩 적고, 기능마다 어느 파일이 맡는지 함께 보여 줍니다. 기능을 더하거나 걷으면 이 목록도 같은 커밋에서 고칩니다. 사진은 56줄이던 때이고, 1.17.1 에는 84줄(걷어 낸 기능의 기록 2줄과 「자동화하기 어려운 것」 7줄 포함)입니다. |
 
 ## 기술 스택
 
@@ -242,7 +242,7 @@ Claude 가 모르는 것을 물으면 오른쪽에 질문이 뜨고, 글이나 �
 | | |
 |---|---|
 | 앱 버전 | 1.17.0 (2026-11-04) |
-| 앱 | TypeScript 약 39,700줄, 파일 382개 (메인 서비스 212, IPC 15, 화면 컴포넌트 76) |
+| 앱 | TypeScript 약 40,100줄, 파일 387개 (메인 서비스 215, IPC 15, 화면 컴포넌트 78) |
 | 생성기 | TypeScript 약 14,000줄, 파일 125개 (공개본에는 측정 도구를 빼고 세 검사 check:spec, check:repro, check:odd 를 이루는 파일 13개만 넣었습니다) |
 | 모듈 스펙 | 134장: 영어 38, 수학 49, 국어 36, 누리 9, 여러 과목이 같이 쓰는 모듈 2 (`forge/_spec/`) |
 | 과목 | 4개 (영어, 수학, 국어, 누리) |

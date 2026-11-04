@@ -24,7 +24,7 @@ src/
     services/            도메인 로직 — Electron 을 import 하지 않는다
     services/forge/      양산 — forge 를 부르는 자리는 runtime.ts 하나
     lib/                 도메인을 모르는 범용 유틸
-  preload/index.ts       contextBridge 로 렌더러에 API 노출
+  preload/               contextBridge 로 렌더러에 API 노출 — index.ts(앱 · 진행판) + bench.ts(작업대)를 합쳐 window.api
   shared/                메인 · 렌더러 공용 타입과 IPC 채널 상수 (shared/forge/ 는 화면 단위)
   renderer/
     index.html           렌더러 엔트리 HTML (하나뿐 — 옛 양산 창 forge.html 은 M8 에 걷음)
@@ -39,10 +39,11 @@ dist/                    패키징 결과 (git 무시)
 
 ```bash
 yarn install
-yarn dev          # Vite dev server + Electron 실행 (렌더러 HMR)
+yarn dev          # Vite dev server + Electron 실행, 감시 모드(-w) — 메인 · preload 를 고쳐도 저절로 다시 빌드되어 다시 뜬다
 ```
 
 `yarn dev` 실행 중에는 렌더러 콘솔 출력이 터미널로 전달됩니다.
+CDP(`--remoteDebuggingPort=9222`)로 긴 시험을 돌릴 때는 `-w` 없이 띄웁니다 — 다시 뜬 앱은 9222 를 안 물려받습니다(`_document/함정.md`).
 
 ### 양산을 돌릴 PC 에 미리 둘 것
 
