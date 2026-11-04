@@ -94,7 +94,7 @@ win:
 ### 서명 확인
 
 ```powershell
-Get-AuthenticodeSignature .\dist\electron-app-1.0.0-setup.exe | Format-List Status, SignerCertificate, TimeStamperCertificate
+Get-AuthenticodeSignature .\dist\sparkon-manager-<버전>-setup.exe | Format-List Status, SignerCertificate, TimeStamperCertificate
 ```
 
 `Status` 가 `Valid` 이고 타임스탬프가 찍혀 있어야 한다. 타임스탬프가 없으면 인증서 만료
