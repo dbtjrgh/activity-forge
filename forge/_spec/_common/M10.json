@@ -5,8 +5,8 @@
   "title": "",
   "summary": "",
   "reference": {
-    "moduleCommit": "f98fae5154846c8bd019a1791f4f733b8483b8ee",
-    "moduleCommitWhy": "어림 — 스펙 파일 마지막 커밋(2026-09-11) 이전의 모듈 마지막 커밋입니다. 맞춰 본 것이 아닙니다(2026-10-14 specpin --guess).",
+    "moduleCommit": "e1a411f3097d96e3ca2220d7cff25b0269483885",
+    "moduleCommitWhy": "2026-11-04 MA 이닝 완료 내레이션(narration.MA.complete, 이닝마다 하나)을 받게 한 모듈 고침에 맞춰 스펙에 complete 를 더함. M10 완성본 7개 donegate 새로 걸린 것 없음",
     "module": "sparkon_common/_common/module/MA/M10",
     "activities": [
       "KOL1M02W4S1",
@@ -647,6 +647,16 @@
                 "type": "array",
                 "required": true,
                 "minLength": 3,
+                "of": {
+                  "key": "",
+                  "type": "asset:sound"
+                }
+              },
+              {
+                "key": "complete",
+                "type": "array",
+                "optional": true,
+                "desc": "이닝마다 정한 완료 내레이션(1이닝부터 차례로). 있으면 그 이닝을 마칠 때 clear 대신 이것을 튼다",
                 "of": {
                   "key": "",
                   "type": "asset:sound"

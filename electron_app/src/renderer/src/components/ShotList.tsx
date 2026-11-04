@@ -59,11 +59,11 @@ function ShotList({
             <span className="shot-acts">
               {onMove && (
                 <>
-                  <button className="ghost" disabled={busy || i === 0} title="한 칸 앞으로" onClick={() => onMove(s.file, -1)}>
-                    ←
+                  <button className="ghost" disabled={busy || i === 0} title="한 칸 위로" onClick={() => onMove(s.file, -1)}>
+                    ↑
                   </button>
-                  <button className="ghost" disabled={busy || i === shots.length - 1} title="한 칸 뒤로" onClick={() => onMove(s.file, 1)}>
-                    →
+                  <button className="ghost" disabled={busy || i === shots.length - 1} title="한 칸 아래로" onClick={() => onMove(s.file, 1)}>
+                    ↓
                   </button>
                 </>
               )}
