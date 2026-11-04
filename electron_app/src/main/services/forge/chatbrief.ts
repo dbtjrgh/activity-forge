@@ -136,10 +136,7 @@ export function replyBrief(text: string, images: string[], rsc: string, moved: M
   ].join('\n')
 }
 
-/**
- * 앱 검사 결과 — 막는 것(타입 오류 · 학습코드 다름 · 다시 못 읽음 · 없는 파일 · 복사 실패)과 참고(스펙).
- * `last` 는 사람의 답에 덧붙일 때 — 세 번 고쳐도 막혀 사람에게 넘어온 결과는 Claude 가 아직 못 봤다
- */
+/** 앱 검사 결과 — 막는 것과 참고(`chatfinish.ts`). `last` 는 사람의 답에 덧붙일 때 — 세 번 고쳐도 막혀 사람에게 넘어온 결과는 Claude 가 아직 못 봤다 */
 export function fixBrief(c: ChatChecks, opts: { spec: boolean; last?: boolean }): string {
   const part = (title: string, xs: string[]): string[] => (xs.length ? [title, ...xs.slice(0, 40).map((x) => `- ${x}`), ''] : [])
   const notRun = c.tsc?.ran === false
@@ -155,7 +152,8 @@ export function fixBrief(c: ChatChecks, opts: { spec: boolean; last?: boolean })
     ...part('리소스 복사 실패:', c.files?.failed ?? []),
     ...part('리소스 폴더에 왔는데 AssetTable 이 안 부르는 파일(참고 — 기획서의 이펙트 · 소리를 빠뜨린 것인지 본다. 일부러 안 쓴 것이면 끝 보고에 까닭을 적는다):', c.files?.unused ?? []),
     ...part('스펙 검사(참고 — 맞게 한 것이면 그대로 두고 끝 보고에 까닭을 적는다):', opts.spec ? (c.spec ?? []) : []),
-    ...part('다른 호에서만 쓰던 녹음인데 이번 기획서에 없는 소리(참고 — 이번 호 공유 폴더 · 리소스 폴더에 같은 역할의 녹음이 있으면 그것으로 바꾼다):', c.foreign ?? [])
+    ...part('다른 호에서만 쓰던 녹음인데 이번 기획서에 없는 소리(참고 — 이번 호 공유 폴더 · 리소스 폴더에 같은 역할의 녹음이 있으면 그것으로 바꾼다):', c.foreign ?? []),
+    ...part('같은 모듈 완성본이 거의 다 같은 소리를 쓰던 자리에 다른 호 녹음을 넣었다(참고 — 기획서 녹음 표 오기일 수 있다. 앞 호 파일로 바꾸거나 끝 보고에 까닭을 적는다):', c.fixed ?? [])
   ].join('\n')
 }
 

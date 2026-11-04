@@ -130,6 +130,12 @@ export default function ChatFlow({ chat, canRun, lock, force, noShot }: { chat: 
               다른 호에서만 쓰던 녹음이 {checks.foreign.length}개 있습니다. 이번 호 공유 폴더에 같은 역할의 녹음이 있는지 들어 보세요. {checks.foreign.join(', ')}
             </p>
           )}
+          {/* 막지 않는다 — 기획서 녹음 표의 오기를 따랐을 수 있다(`chatfixed.ts`, 9호 KOL3M09W1S3 「야호!」) */}
+          {checks.fixed && checks.fixed.length > 0 && (
+            <p className="state warn">
+              앞 호들이 같은 소리를 쓰던 자리에 다른 녹음을 넣은 곳이 {checks.fixed.length}개 있습니다. 미리보기에서 맞는 소리인지 들어 보세요. {checks.fixed.join(', ')}
+            </p>
+          )}
           {checks.spec && checks.spec.length > 0 && (
             <details className="chat-spec">
               <summary className="sub">스펙 검사 결과 {checks.spec.length}개</summary>

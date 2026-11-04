@@ -57,6 +57,8 @@ export interface ChatChecks {
   ident?: { ok: boolean; lines: string[] }
   /** 참고 — 다른 호에서만 쓰던 녹음인데 이번 기획서에 없는 소리(`chatforeign.ts`, 2026-11-04). 막지 않는다 */
   foreign?: string[]
+  /** 참고 — 같은 모듈 완성본이 거의 다 같은 판을 쓰던 자리에 다른 호 녹음을 넣은 소리(`chatfixed.ts`, 2026-11-04). 막지 않는다 */
+  fixed?: string[]
 }
 
 export interface ChatInfo {
