@@ -5,8 +5,8 @@
   "title": "정리 문제 8유형 (문항 유형별 선지 고르기)",
   "summary": "회차를 마무리하는 정리수학 문제집. 문항 유형이 여덟 개(type1_1 · type1_2 · type1_3 · type2 · type3_1 · type3_2 · type3_3 · type4)이고, 이닝마다 그중 하나를 골라 문제·선지·스피커 버튼을 배치합니다. 이닝을 다 풀면 엔딩 연출이 나옵니다.",
   "reference": {
-    "moduleCommit": "17f07a9eff11e5face9cf7719656e3845beb6c1a",
-    "moduleCommitWhy": "2026-10-26 그 사이 모듈 변경에 더해, 기계로 거른 후보(리소스 종류 · 모듈이 안 읽는 값 · 이름을 박아 부르는 리소스 · 검사 경고)와 앞서 짚은 오류를 코드 줄로 확인해 맞췄습니다. 설명 글 전체를 한 줄씩 대 본 것은 아닙니다.",
+    "moduleCommit": "47552af1e431f6c8b587601eb1c8ac09a91707d8",
+    "moduleCommitWhy": "2026-11-05 2026-11-05 테두리 바깥 모서리를 버튼 그림 모서리 + 10 으로 재게 바꾼 모듈(47552af)에 맞춰 설명 글 세 곳을 고쳤습니다. 완성본 테두리 그림 108곳의 모서리를 재어 맞춰 봤고, 10호 미리보기에서 그린 테두리를 확인했습니다.",
     "module": "sparkon_common/_common/module/MA/M01",
     "activities": [
       "MAL1M01W4S3",
@@ -173,7 +173,7 @@
       }
     ],
     "providedByModule": {
-      "note": "**이 모듈은 자기 리소스를 등록하지 않습니다** — Asset.ts 가 없습니다. 아래 것들을 전부 액티비티 AssetTable 에 넣어야 합니다.\n\n**이름이 코드에 박힌 것** — bg · bg2 · frame · wing · lever · elecWave · checkBox · mark.\n\n**이름을 조합해 찾는 것** (required 에는 고정 이름만 적을 수 있어 여기에 규칙을 둡니다)\n- `btn{answerNum}_{선지번호}` — 선지 버튼 기본 그림 (ButtonBase.ts:47)\n- `btn_select{answerNum}` · `btn_wrong{answerNum}` · `btn_correct{answerNum}` — 선지 버튼의 선택·오답·정답 테두리. **없으면 모듈이 그립니다**(2026-10-13, ButtonBase.ts `OUTLINE`) — 버튼보다 사방 10px 크고, 선 10px, 바깥 모서리 반지름 40, 안은 비우고, 주황 FFA600 · 빨강 FF5757 · 파랑 0084FF. 완성본 테두리 그림 거의 전부와 9호 figma 가 이 꼴이라 **figma 테두리가 이 꼴이면 그림을 받지 말고 AssetTable 에서 뺍니다.** 꼴이 다를 때(테두리에 바탕까지 칠한 판 등)만 그림을 넣습니다. 앱이 앞 호에서 가져온 `btn_select.png` 등은 앞 호 버튼 크기(270x220 · 300x280)라 새 버튼 크기와 다르면 쓰지 않습니다\n- `exam{answerNum}` — 문제(예제) 그림\n- `spkBtn{answerNum}_{버튼번호}` — 문항 안에 놓이는 스피커 버튼(ButtonBase.ts:104). 앞 번호는 이닝 번호가 아니라 answerNum 입니다(ButtonBase 의 inningNum 인자가 answerNum, type1_1.ts:49)\n- `btn{answerNum}` — isSpk 와 isSpkBtn 이 둘 다 true 인 이닝은 선지별 그림 대신 이 한 장을 씁니다(ButtonBase.ts:95)\n- `{mStudy}_spk` · `{mStudy}_spkPress` — 과목 스피커 버튼. mStudy 가 MA 이므로 **MA_spk · MA_spkPress**\n\n도우미 캐릭터 음원은 MainCharacter 가 과목별로 물고 있어 등록하지 않습니다.\n\n`checkBox` · `mark` 은 **체크박스를 쓰는 차시에만** 필요합니다 — 표본 다섯 중 MAL1M01W4S3 하나만 등록해 두었습니다. inningData[].isCheckBox 를 false 로 두면 만들지 않으므로, 모든 차시에 있어야 하는 것이 아니라 required 목록에서는 뺐습니다."
+      "note": "**이 모듈은 자기 리소스를 등록하지 않습니다** — Asset.ts 가 없습니다. 아래 것들을 전부 액티비티 AssetTable 에 넣어야 합니다.\n\n**이름이 코드에 박힌 것** — bg · bg2 · frame · wing · lever · elecWave · checkBox · mark.\n\n**이름을 조합해 찾는 것** (required 에는 고정 이름만 적을 수 있어 여기에 규칙을 둡니다)\n- `btn{answerNum}_{선지번호}` — 선지 버튼 기본 그림 (ButtonBase.ts:47)\n- `btn_select{answerNum}` · `btn_wrong{answerNum}` · `btn_correct{answerNum}` — 선지 버튼의 선택·오답·정답 테두리. **없으면 모듈이 그립니다**(2026-10-13, ButtonBase.ts `OUTLINE`) — 버튼보다 사방 10px 크고, 선 10px, 바깥 모서리는 버튼 그림 모서리 + 10(2026-11-05 부터 버튼 그림 윗줄로 잼, 못 재면 40), 안은 비우고, 주황 FFA600 · 빨강 FF5757 · 파랑 0084FF. 완성본 테두리 그림 108곳이 다 이 꼴(250x200 · 280x260 버튼은 모서리 25 → 35, 230x130 · 347x130 은 16 → 26)이라 **figma 테두리가 이 꼴이면 그림을 받지 말고 AssetTable 에서 뺍니다.** 꼴이 다를 때(테두리에 바탕까지 칠한 판 등)만 그림을 넣습니다. 앱이 앞 호에서 가져온 `btn_select.png` 등은 앞 호 버튼 크기(270x220 · 300x280)라 새 버튼 크기와 다르면 쓰지 않습니다\n- `exam{answerNum}` — 문제(예제) 그림\n- `spkBtn{answerNum}_{버튼번호}` — 문항 안에 놓이는 스피커 버튼(ButtonBase.ts:104). 앞 번호는 이닝 번호가 아니라 answerNum 입니다(ButtonBase 의 inningNum 인자가 answerNum, type1_1.ts:49)\n- `btn{answerNum}` — isSpk 와 isSpkBtn 이 둘 다 true 인 이닝은 선지별 그림 대신 이 한 장을 씁니다(ButtonBase.ts:95)\n- `{mStudy}_spk` · `{mStudy}_spkPress` — 과목 스피커 버튼. mStudy 가 MA 이므로 **MA_spk · MA_spkPress**\n\n도우미 캐릭터 음원은 MainCharacter 가 과목별로 물고 있어 등록하지 않습니다.\n\n`checkBox` · `mark` 은 **체크박스를 쓰는 차시에만** 필요합니다 — 표본 다섯 중 MAL1M01W4S3 하나만 등록해 두었습니다. inningData[].isCheckBox 를 false 로 두면 만들지 않으므로, 모든 차시에 있어야 하는 것이 아니라 required 목록에서는 뺐습니다."
     }
   },
   "gameData": {
@@ -2201,7 +2201,7 @@
       "id": "answer-num-aliases",
       "level": "error",
       "check": "이닝마다 btn{answerNum}_{선지번호} · exam{answerNum} 이 AssetTable 에 있어야 한다(isSpk 와 isSpkBtn 이 둘 다 true 인 이닝은 btn{answerNum} 한 장과 spkBtn{answerNum}_{버튼번호}). 테두리 셋(btn_select · btn_wrong · btn_correct{answerNum})은 없으면 모듈이 그리므로 없어도 된다.",
-      "why": "**answerNum 은 정답 번호가 아니라 리소스 이름에 들어가는 문항 번호입니다.** 버튼이나 문제 그림이 빠지면 조용히 사라집니다. 테두리는 2026-10-13 부터 그림이 없으면 ButtonBase 가 완성본과 같은 꼴로 그립니다(그린 것과 7호 그림을 픽셀로 견줘 크기 같음 · 색 차 0)."
+      "why": "**answerNum 은 정답 번호가 아니라 리소스 이름에 들어가는 문항 번호입니다.** 버튼이나 문제 그림이 빠지면 조용히 사라집니다. 테두리는 2026-10-13 부터 그림이 없으면 ButtonBase 가 완성본과 같은 꼴로 그립니다(그린 것과 7호 그림을 픽셀로 견줘 크기 같음 · 색 차 0). 모서리는 2026-11-05 까지 40 으로 박혀 있어 모서리 16 인 230x130 버튼에서 뭉툭하게 부풀었다 — 지금은 버튼 모서리를 잰다."
     },
     {
       "id": "spk-alias-by-study",

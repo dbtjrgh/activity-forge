@@ -8,6 +8,7 @@
  */
 
 import path from 'node:path'
+import { wideDirsOf } from './chatdirs'
 import type { ChatCtx } from './chatprep'
 
 const rel = (p: string): string => p.split(path.sep).join('/')
@@ -18,7 +19,22 @@ export function folderLines(c: ChatCtx): string[] {
     `- 원본 완성본(읽기, 앱이 추천): ${c.origin.code}${madeTag(c, c.origin.code)} — 코드 ${rel(c.origin.act)} · 리소스 ${rel(c.origin.rsc)}`,
     ...c.others.map((o) => `- 같은 모듈 다른 완성본(읽기): ${o.code}${madeTag(c, o.code)} — 코드 ${rel(o.act)} · 리소스 ${rel(o.rsc)}`),
     `- 모듈 소스(읽기): ${rel(c.moduleDir)}`,
-    `- 모듈 스펙(읽기): ${rel(c.specFile)} — 항목 설명 · 값 범위 · 모듈이 이름을 박아 부르는 그림(fixedAlias)`
+    `- 모듈 스펙(읽기): ${rel(c.specFile)} — 항목 설명 · 값 범위 · 모듈이 이름을 박아 부르는 그림(fixedAlias)`,
+    ...wideLines(c)
+  ]
+}
+
+/**
+ * 넓게 찾을 곳 — 리소스 폴더 · 완성본에 없는 그림 · 로티를 사람에게 묻기 전에 찾게 (2026-11-10).
+ * MAL2M09W4S3 대화가 바닷속 배경 · 잠수함 엔딩을 「읽을 권한이 없다」며 두 번 물었다 — 같은 주 다른 레벨 MAL1M09W4S3 에 있었다
+ */
+function wideLines(c: ChatCtx): string[] {
+  const w = wideDirsOf(c)
+  const sibs = ['1', '2', '3'].map((l) => c.code.replace(/L\d/, `L${l}`)).filter((s) => s !== c.code)
+  return [
+    `- 넓게 찾을 곳(읽기): 모든 호 저장소의 코드(src/activity)와 리소스(public/sparklab) — ${rel(w.work)}/sparkon_mNN 아래, 리소스 폴더 전체 ${rel(w.rscRoot)}`,
+    `  리소스 폴더 · 완성본에 없는 그림 · 로티(배경 · 엔딩 같은 것)는 사람에게 묻기 전에 여기서 찾는다. 같은 호 같은 주의 다른 레벨(${sibs.join(' · ')})부터, 없으면 앞 호에서 찾는다.`,
+    '  찾은 파일은 Read 로 열어 figma 와 같은지 눈으로 본 뒤 쓰고, 끝 덩어리 files 의 from 에 전체 경로로 적는다(앱이 복사한다). 어디서 가져왔는지 끝 보고에 적는다.'
   ]
 }
 
@@ -72,13 +88,20 @@ export function howLines(): string[] {
 /**
  * figma 화면이 0장인데 스펙이 화면을 요구하는 모듈 — 「받은 입력」의 figma 목록 바로 아래.
  * 9호는 figma 없이 시작한 대화가 앞 호 자리 값을 말없이 옮겼다(MAL1M08W2S1 프레임 (0, 100) · MAL3M08W2S1 사진 자리 (0, -70))
+ * 같은 배경 그림 짝이 있으면(`c.pages`, 인터북 MIB 처럼 어포던스가 있는 판 · 없는 판을 같이 받은 것) 누를 자리는 그 짝에서 잰다 —
+ * 「앞 호 값으로 어림」 줄과 같이 주면 짝 좌표를 두고 앞 호 affPos 를 옮길 수 있다(2026-11-05 MAL2M09W1S1)
  */
 export function noShotLines(c: ChatCtx): string[] {
   if (c.shots.length || !c.lore?.needsShot) return []
-  return [
-    'figma 화면이 없다. 이닝 수와 차례는 기획서로 정하고, 기획서로도 정할 수 없으면 어림하지 말고 ask 로 묻는다.',
-    '자리 값(좌표 · 배치 · 간격)은 앞 호 값으로 어림하고, 어림한 자리를 끝 보고 check 에 모두 적는다.'
-  ]
+  const head = 'figma 화면이 없다. 이닝 수와 차례는 기획서로 정하고, 기획서로도 정할 수 없으면 어림하지 말고 ask 로 묻는다.'
+  if (c.pages.length) {
+    return [
+      head,
+      '누를 자리(어포던스 · 별)는 아래 「같은 배경 그림」 짝이 다른 자리 · 「누를 자리 별」의 가운데 좌표로 정한다. 앞 호 값을 옮기지 않는다.',
+      '짝으로 정할 수 없는 그 밖의 자리 값만 앞 호 값으로 어림하고, 어림한 자리를 끝 보고 check 에 모두 적는다.'
+    ]
+  }
+  return [head, '자리 값(좌표 · 배치 · 간격)은 앞 호 값으로 어림하고, 어림한 자리를 끝 보고 check 에 모두 적는다.']
 }
 
 /** 대화 도중 figma 화면이 들어왔을 때 답에 붙이는 한 줄 — 앞서 어림한 자리를 그대로 두지 않게 */

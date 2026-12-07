@@ -19,6 +19,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import type { Forge } from './runtime'
+import { vacationLinks } from './vacation'
 import { talkBlocked } from './voice'
 import type { Fresh } from '@/gen/commonfresh'
 
@@ -59,12 +60,17 @@ export function carryable(
   const root = forge.paths.workRoot()
   const sparklab = (month: string, c: string): string => path.join(root, `sparkon_m${month}`, 'public', 'sparklab', c)
   const originDir = sparklab(String(from.month).padStart(2, '0'), from.code)
+  // 원본과 방학호 짝인 학습코드는 증인이 아니다 — 방학호는 원본을 통째로 다시 써서 모든 파일이 「같은 칸에 똑같은 것」이 된다.
+  // MAL3M09W2S2(원본 MAL3M02W2S2)가 6호 MAL3M11W2S2 를 증인으로 80개 전부를 「앱이 가져옴」으로 보아 받을 리소스가 0개였다(2026-11-10)
+  const twins = new Set((vacationLinks(forge).get(origin) ?? []).map((l) => l.code))
   // 같은 칸의 다른 호 폴더들 — 원본 호는 뺀다
   const others = fs
     .readdirSync(root)
     .map((d) => REPO.exec(d)?.[1])
     .filter((m): m is string => !!m && Number(m) !== from.month && Number(m) !== me.month)
-    .map((m) => sparklab(m, `${me.subject}L${me.level}M${m}W${me.week}S${me.session}`))
+    .map((m) => ({ m, c: `${me.subject}L${me.level}M${m}W${me.week}S${me.session}` }))
+    .filter(({ c }) => !twins.has(c))
+    .map(({ m, c }) => sparklab(m, c))
     .filter((d) => fs.existsSync(d))
 
   // **대사는 성우 성별이 같을 때만** (2026-10-02, `voice.ts`) — 1호(남) 대사를 바이트가 같다고 9호(여)에 가져올 뻔했다

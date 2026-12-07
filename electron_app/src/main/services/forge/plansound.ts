@@ -44,16 +44,27 @@ export interface PlanSound {
   note: string
 }
 
+/** 수학 영상 학습코드인가 — 배치표 모듈이 VideoPlayer */
+export function videoOnly(forge: Forge, code: string): boolean {
+  if (!code.startsWith('MA')) return false
+  const pick = forge.api.layoutFor(code)
+  return pick.ok && pick.module === 'VideoPlayer'
+}
+
 /** 리소스 폴더 `_plan` 의 PDF 전부에서 — 기획서 도장이 같으면 남긴 것을 읽는다 */
 export function planSound(forge: Forge, code: string, rscDir: string): PlanSound {
   const none = (note: string): PlanSound => ({ own: [], unsure: [], others: [], near: [], shared: [], joined: [], lotties: [], note })
   if (!ownPrefix(code)) return none(code.startsWith('EN') ? '영어는 기획서로 소리 이름을 확인하지 않습니다.' : '')
+  // 수학 영상 학습코드(VideoPlayer)는 썸네일과 영상만 쓴다 — 기획서 녹음 표는 영상 안 내레이션이라 완성본 18개(1~9호 L1 W1 · W3 S1)
+  // 어디에도 자기 소리가 없다(공용 SL_ma_com 만). 그 이름을 「없음」으로 세거나 공유 폴더에서 가져오지 않는다(2026-11-12 사용자 말)
+  if (videoOnly(forge, code)) return none('')
   const pdfs = plansOf(rscDir)
     .filter((rel) => /\.pdf$/i.test(rel))
     .map((rel) => path.join(rscDir, rel))
   if (!pdfs.length) return none('기획서가 없어 소리를 이름으로 확인하지 못합니다.')
   // v5 — `near` · `shared` · `joined`, 줄표 번호 이름, 넓힌 로티 이름 꼴(2026-10-23). 앞 판으로 남긴 것은 그것이 없어 다시 읽는다
-  const key = ['v5', ...pdfs.map((f) => `${path.basename(f)}|${stamp(f)}`)].join('\n')
+  // v6 — 종류에서 끊긴 이름은 번호로만 잇는다(2026-11-12, `plannames.ts` `joinWraps`)
+  const key = ['v6', ...pdfs.map((f) => `${path.basename(f)}|${stamp(f)}`)].join('\n')
   const cache = path.join(forge.paths.REPO_ROOT, '_recipe', `${code}.plansound.json`)
   try {
     const kept = JSON.parse(fs.readFileSync(cache, 'utf8')) as { key: string; got: PlanSound }

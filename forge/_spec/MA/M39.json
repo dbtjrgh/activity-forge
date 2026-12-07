@@ -5,8 +5,8 @@
   "title": "화살표로 이동 순서 만들어 우체통까지 가기",
   "summary": "4열 x 3행 칸판에서 방향 버튼으로 아래 이동 순서 칸을 다 채우고 출발을 누르면, 몬스터가 화살표 하나에 한 칸씩 움직인다. 못 가는 칸(어두운 칸 · 장애물 · 판 밖)에 들어가려 하거나 다 움직였는데 우체통 칸이 아니면 오답, 우체통 칸에 서면 정답. 판정은 출발 뒤 실제 이동 결과로만 한다.",
   "reference": {
-    "moduleCommit": "42987ae8911322e9cdd736cda2ddfde3bdba1eb2",
-    "moduleCommitWhy": "2026-11-03 모듈 코드와 맞춰 봤습니다.",
+    "moduleCommit": "59d5bc7ef5914784148443d9845d877d93e4bb16",
+    "moduleCommitWhy": "2026-11-12 M39 옵션 추가(넣을 때만 켜짐)에 스펙을 맞춤",
     "module": "sparkon_common/_common/module/MA/M39",
     "activities": [
       "MAL2M09W2S3"
@@ -212,7 +212,19 @@
                 "type": "point",
                 "required": true,
                 "figma": true,
-                "desc": "아래 노란 조작 판 가운데. 기본 (0, 366). 판 폭은 칸 수에 따라 모듈이 늘립니다."
+                "desc": "아래 노란 조작 판 가운데. 기본 (0, 366). 판 폭은 칸 수에 따라 모듈이 늘립니다(width 를 주면 고정)."
+              },
+              {
+                "key": "width",
+                "type": "number",
+                "optional": true,
+                "desc": "조작 판 폭 고정(px) — 주면 이닝마다 칸 수가 달라도 판 폭이 이 값이고, 칸 자리는 이닝의 slotX · slotPitch 로 놓습니다(Command.ts). 휴지통 · 출발은 판 오른쪽 끝에서 99 안. 안 주면 칸 수만큼 판이 넓어집니다. 10호 Lv3 3주 S3 figma 는 1040(기획 「조작 구역 이닝별 너비 동일」)."
+              },
+              {
+                "key": "buttonX",
+                "type": "number",
+                "optional": true,
+                "desc": "width 를 줄 때만 — 첫 방향 버튼 x(판 가운데 기준), 버튼 사이는 166. 10호 Lv3 3주 S3 figma −302."
               }
             ]
           }
@@ -260,6 +272,18 @@
               "required": true,
               "default": 2,
               "desc": "이동 순서 칸 수(1~6). Lv2 는 2 고정, Lv3 는 5 → 5 → 6. 모든 칸을 채워야 출발할 수 있습니다."
+            },
+            {
+              "key": "slotX",
+              "type": "number",
+              "optional": true,
+              "desc": "layout.command.width 를 줄 때만 — 이 이닝 첫 이동 순서 칸 x(판 가운데 기준). 10호 Lv3 3주 S3 figma 5칸 −376 · 6칸 −416."
+            },
+            {
+              "key": "slotPitch",
+              "type": "number",
+              "optional": true,
+              "desc": "layout.command.width 를 줄 때만 — 이 이닝 이동 순서 칸 간격. 안 주면 166. 10호 Lv3 3주 S3 figma 5칸 156 · 6칸 136."
             },
             {
               "key": "directionSet",

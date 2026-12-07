@@ -130,7 +130,9 @@
   margin-left: 24px;
   background: var(--accent-soft);
   border-color: transparent;
-  border-left-color: var(--who-person);
+  /* 내 말은 오른쪽으로 들여 놓았으니 표시도 오른쪽 — Claude 말(왼쪽)과 한눈에 갈린다 */
+  border-left: 1px solid transparent;
+  border-right: 3px solid var(--who-person);
 }
 /* 앱 알림 — 작고 흐리게. 대화 흐름을 가리지 않는다 */
 .chat-turn.chat-by-app {

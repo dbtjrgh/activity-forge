@@ -50,6 +50,9 @@ function joinWraps(text: string): string {
     while (j < lines.length && lines[j].trim() === '') j++
     const head = j < lines.length ? /^\s*([A-Za-z0-9_]+)/.exec(lines[j])?.[1] : undefined
     if (!head || !FULL.test(frag + head)) continue
+    // 종류에서 끊겼으면(`nar` · `nar0`) 이어질 것은 번호뿐이다 — 「음원 프리픽스: SL_ma_335_s2_nar」 뒤 칸의 `ma_com_nar02` 를 이어
+    // 없는 이름 `SL_ma_335_s2_narma_com_nar02` 를 「없음」으로 띄웠다(2026-11-12, MAL3M09W3S2)
+    if (new RegExp(`${KIND}\\d?$`).test(frag) && !/^_?\d/.test(head)) continue
     lines[i] = a + head
     lines[j] = lines[j].replace(head, '')
   }

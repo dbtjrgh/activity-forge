@@ -5,8 +5,8 @@
   "title": "선으로 잇기 (짝 찾아 잇기)",
   "summary": "왼쪽 문제 대상과 오른쪽 정답 대상을 손가락으로 그어 잇는 활동. 획이 맞는 짝에 닿으면 선이 남고 두 대상이 합쳐진 그림(result)으로 바뀝니다. 한 이닝의 짝을 다 이으면 이닝이 끝납니다.",
   "reference": {
-    "moduleCommit": "cd95106669029c9beee0ed4f274927aef1211343",
-    "moduleCommitWhy": "2026-10-26 설명 글 전체를 모듈 코드와 한 줄씩 대 봤습니다(근거 줄을 다시 확인한 것만 적용). 뜻이 틀린 설명, 안 읽는 값, 고정 개수, 모듈이 실제로 등록하는 이름, 줄 번호를 바로잡았습니다.",
+    "moduleCommit": "d04847c0b4b372a5914c5672f87ce700a8eb8f26",
+    "moduleCommitWhy": "2026-11-10 이닝 옵션 fixedPos · deco 와 quiz.lineWidth 를 받는다(10호 Lv3 2주 S2). 없으면 전과 같다.",
     "module": "sparkon_common/_common/module/MA/M26",
     "activities": [
       "MAL1M02W2S2",
@@ -203,6 +203,12 @@
               "desc": "손가락 획이 허용되는 영역. 획은 문제 대상의 원(hitCheck)에서 시작하고, 긋는 도중 손가락이 이 영역 밖으로 나가면 그 획은 틀린 획으로 취소됩니다 — 선이 되감기고 오답 횟수가 늘어납니다(DrawPanel.ts:302-309 · 325-334)."
             },
             {
+              "key": "fixedPos",
+              "type": "bool",
+              "optional": true,
+              "desc": "true 면 quizPos · answerPos 를 셔플하지 않고 적은 차례 그대로 objectInfo 에 붙입니다(M26.ts play). 없거나 false 면 전처럼 둘 다 셔플합니다. 「왼쪽」 · 「오른쪽」 카드처럼 자리가 곧 뜻이거나, 기획서가 선 모양(평행 · 교차)을 정한 이닝에 씁니다(10호 Lv3 2주 S2)."
+            },
+            {
               "key": "quizPos",
               "type": "array",
               "required": true,
@@ -328,6 +334,12 @@
                           "#ff7f00"
                         ],
                         "desc": "이 대상에서 나가는 선 색. 대상마다 다른 색을 주면 어느 획이 어디서 왔는지 보입니다. 목록에 없는 색을 쓰려면 값만 넣으면 되지만(코드가 그대로 문자열로 씁니다) 기획 색표를 벗어나지 않는 것이 원칙입니다."
+                      },
+                      {
+                        "key": "lineWidth",
+                        "type": "number",
+                        "optional": true,
+                        "desc": "이 대상에서 긋는 선의 두께(px). 없으면 40 입니다(ObjectQuiz.ts lineWidth). 긋는 중 · 틀려서 되감길 때 · 정답 뒤 선을 따라 지울 때 모두 이 값입니다(DrawPanel.ts). figma 예시선의 두께를 적습니다."
                       },
                       {
                         "key": "bodyAlias",
@@ -547,6 +559,62 @@
               },
               "desc": "이을 짝 목록. **칸 하나가 짝 하나이고, 같은 칸의 quiz 와 answer 가 정답 짝입니다** — 정답 표는 따로 없고 배열 차례가 곧 정답입니다.",
               "minLengthWhy": "이을 짝이 하나면 문제가 성립하지 않습니다."
+            },
+            {
+              "key": "deco",
+              "type": "array",
+              "optional": true,
+              "minLength": 1,
+              "of": {
+                "key": "",
+                "type": "object",
+                "fields": [
+                  {
+                    "key": "type",
+                    "type": "enum",
+                    "required": true,
+                    "values": [
+                      "lottie",
+                      "sprite"
+                    ],
+                    "default": "lottie",
+                    "desc": "lottie 와 sprite 두 가지입니다(BG.ts:28-43). sprite 면 alias 는 그림이고 autoplay · loop 는 안 씁니다. 둘 다 아니면 아무것도 얹지 않습니다."
+                  },
+                  {
+                    "key": "autoplay",
+                    "type": "bool",
+                    "optional": true,
+                    "desc": "화면에 올라오는 순간 재생을 시작할지. 생략하면 true 입니다(BG.ts:21-27)."
+                  },
+                  {
+                    "key": "loop",
+                    "type": "bool",
+                    "optional": true,
+                    "desc": "반복 재생할지. 생략하면 true 입니다(BG.ts:21-27)."
+                  },
+                  {
+                    "key": "alias",
+                    "type": "asset:lottie",
+                    "required": true,
+                    "desc": "장식 애니."
+                  },
+                  {
+                    "key": "pos",
+                    "type": "point",
+                    "required": true,
+                    "figma": true,
+                    "desc": "장식이 놓이는 자리."
+                  },
+                  {
+                    "key": "anchor",
+                    "type": "point",
+                    "required": true,
+                    "desc": "장식의 기준점(0~1). **좌표가 아니라 비율입니다** — 초안이 figma: true 로 잡아 두었는데 좌표 변환 대상이 아닙니다. 0.5,0.5 가 가운데입니다."
+                  }
+                ],
+                "desc": "칸 하나."
+              },
+              "desc": "이 이닝에만 얹는 장식 — 이닝이 바뀌면 지우고 새로 얹습니다. 배경 위, 선 · 대상 아래에 놓입니다(M26.ts play). 꼴은 background.deco 와 같습니다(BG.ts makeDeco). 이닝마다 바뀌는 문제 그림(태블릿 속 q 로티)에 씁니다(10호 Lv3 2주 S2). 없으면 아무것도 안 얹습니다."
             }
           ],
           "desc": "칸 하나."

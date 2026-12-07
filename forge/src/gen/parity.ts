@@ -5,15 +5,19 @@
 // (버린 측정 스크립트 — 2026-09-30 대화 기록) 국어는 K04 · K11 · K18 · K25 · K29 · K30 · K31 · K33 이 다섯 번 다 짝 · 홀 쪽이 닮았고,
 // 영어 · 수학은 거의 차이가 없거나 바로 앞이 닮았다(MA M01 은 9 : 3 으로 바로 앞). 그래서 **모듈마다** 센다.
 //
-// 재는 법 — 그 모듈 완성본 X(M03~M07)마다, 같은 칸의 바로 앞 M 과 두 칸 앞 M(짝 · 홀이 같음) 가운데
+// 재는 법 — 그 모듈 완성본 X 마다, 같은 칸에서 그 모듈을 쓴 앞선 호 가운데 짝 · 홀이 반대인 가장 가까운 M 과 같은 가장 가까운 M 중
 // X 의 png **크기 묶음**을 더 많이 가진 쪽(10%p 넘게 차이 날 때만, 같으면 바이트까지 같은 파일 몫)을 이긴 쪽으로 친다.
 // **짝 · 홀 쪽이 두 번 넘게 · 바로 앞의 두 배 넘게 · 차이 없음보다 많이 이겨야** 그 모듈을 짝 · 홀로 뜬다.
 // 스펙에 적지 않는 까닭은 공용 가져오기와 같다 — 완성본이 늘 때마다 두 벌을 맞춰야 한다.
+// 2026-12-01 — 처음에는 M03~M07 의 바로 앞 · 두 칸 앞만 봤다. K36 은 M01 · M02 · M05 · M07 · M08 · M09 라 그런 짝이 M07 하나뿐이어서
+// 「갈리지 않음」이 되었고, 11호 KOL1M10W4S2(짝수, 쌍안경 판)가 10호 M09(네모 판)를 원본으로 떠 네모 창 그림을 가져왔다.
+// 그래서 M 범위를 풀고 빈 호를 건너 가장 가까운 짝 · 홀 짝을 쓴다. 전후로 모듈마다 판정은 `tool/paritynow.ts` 로 잰다.
 
 import path from "node:path";
 import { printOf, rscOfDone } from "./common";
 import { walkPng } from "./commonfresh";
 import type { Cell } from "./layout";
+import { hoName } from "./honame";
 import { pngSize } from "./png";
 
 export type Parity = { prefers: boolean; same: number; near: number; tie: number };
@@ -59,12 +63,22 @@ export function parityOf(subject: string, module: string, cells: Cell[]): Parity
   const pad = (m: number): string => String(m).padStart(2, "0");
   const code = (slot: string, m: string): string => `${subject}${slot.slice(0, 2)}M${m}${slot.slice(2)}`;
   const out: Parity = { prefers: false, same: 0, near: 0, tie: 0 };
+  // 같은 칸에서 n 보다 앞선 호 가운데 그 모듈을 쓴 가장 가까운 것 — `step` 이 1 이면 짝 · 홀이 반대인 쪽, 2 면 같은 쪽.
+  // 방학호(M11 · M12)는 다른 호를 통째로 다시 써서 증인도 X 도 아니다
+  const vacation = (m: string): boolean => hoName(m).includes("방학");
+  const before = (slot: string, n: number, step: 1 | 2): Cell | undefined => {
+    for (let m = n - step; m >= 1; m -= 2) {
+      const w = at.get(`${slot}|${pad(m)}`);
+      if (w?.module === module && !vacation(w.issue)) return w;
+    }
+    return undefined;
+  };
   for (const c of cells) {
     const n = Number(c.issue);
-    if (c.module !== module || n < 3 || n > 7) continue;
-    const a = at.get(`${c.slot}|${pad(n - 1)}`);
-    const b = at.get(`${c.slot}|${pad(n - 2)}`);
-    if (a?.module !== module || b?.module !== module) continue;
+    if (c.module !== module || vacation(c.issue)) continue;
+    const a = before(c.slot, n, 1);
+    const b = before(c.slot, n, 2);
+    if (!a || !b) continue;
     const x = lookOf(code(c.slot, c.issue));
     const la = lookOf(code(c.slot, a.issue));
     const lb = lookOf(code(c.slot, b.issue));

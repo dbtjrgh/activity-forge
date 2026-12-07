@@ -37,6 +37,8 @@ export const benchApi = {
     ipcRenderer.invoke(IPC.forgeResourceDir, code),
   /** 그 학습코드의 호 저장소 폴더(액티비티 `src/activity` · 리소스 `public/sparklab`)를 탐색기로 연다 — 없으면 까닭만 온다 */
   forgeHallFolder: (code: string, kind: HallFolder): Promise<FolderOpen> => ipcRenderer.invoke(IPC.forgeHallFolder, code, kind),
+  /** 그 학습코드의 figma 섹션을 브라우저(또는 figma 앱)로 연다 — 학습코드만 보낸다 */
+  forgeFigmaOpen: (code: string): Promise<FolderOpen> => ipcRenderer.invoke(IPC.forgeFigmaOpen, code),
   /** 리소스 화면이 처음 보여 줄 것 — 모듈·원본·리소스 폴더·모자란 것·쓰기 권한 */
   forgePrepare: (code: string): Promise<Prepare> => ipcRenderer.invoke(IPC.forgePrepare, code),
   /**

@@ -24,6 +24,7 @@ import type { ChatFile } from './chatbrief'
 import { fixedSounds } from './chatfixed'
 import { foreignSounds } from './chatforeign'
 import { identCheck } from './chatident'
+import { wideDirsOf } from './chatdirs'
 import type { ChatCtx } from './chatprep'
 import { hallTsc } from './halltsc'
 import { listPub, unusedRsc, wantOf } from './pubfiles'
@@ -37,14 +38,16 @@ function inside(base: string, rel: string): string | null {
 }
 
 /**
- * 가져올 파일 — 리소스 폴더 안 상대 경로, 또는 리소스 폴더 · 원본 · 같은 모듈 완성본 리소스 폴더 안의 전체 경로.
+ * 가져올 파일 — 리소스 폴더 안 상대 경로, 또는 리소스 폴더 · 원본 · 같은 모듈 완성본 리소스 · 모든 호의 public/sparklab · 리소스 폴더 전체 안의 전체 경로.
  * 앞 호 틀 그림(타자기 · 자판)은 호마다 같은 파일을 돌려 썼다 — M07 대화도 바이트를 견줘 앞 호에서 가져왔다.
  * 리소스 폴더도 전체 경로로 받는다 — 붙인 그림은 브리프가 전체 경로로 준다
  */
 function sourceOf(ctx: ChatCtx, from: string): string | null {
   if (!path.isAbsolute(from)) return inside(ctx.rsc, from)
   // 기획서가 다른 모듈을 적었으면 그 모듈 완성본 리소스도(`chatmodule.ts`)
-  for (const d of [ctx.rsc, ctx.origin.rsc, ...ctx.others.map((o) => o.rsc), ...(ctx.planModule?.dones ?? []).map((o) => o.rsc)]) {
+  // 넓게 찾을 곳(모든 호의 리소스 자리 · 리소스 폴더 전체)도 — 같은 주 다른 레벨의 배경 · 엔딩을 찾아 쓰게(`wideDirsOf`)
+  const wide = wideDirsOf(ctx)
+  for (const d of [ctx.rsc, ctx.origin.rsc, ...ctx.others.map((o) => o.rsc), ...(ctx.planModule?.dones ?? []).map((o) => o.rsc), ...wide.pubs, wide.rscRoot]) {
     const hit = inside(d, path.relative(d, path.resolve(from)))
     if (hit) return hit
   }
@@ -66,7 +69,7 @@ function copyAll(ctx: ChatCtx, files: ChatFile[]): { copied: number; failed: str
     const src = sourceOf(ctx, f.from)
     const dst = inside(ctx.pub, f.to)
     if (!src) {
-      failed.push(`${f.from} → ${f.to}: 가져올 수 있는 폴더 밖입니다. 리소스 폴더 안 상대 경로나 원본 · 같은 모듈 완성본 리소스의 전체 경로로 적어야 합니다.`)
+      failed.push(`${f.from} → ${f.to}: 가져올 수 있는 폴더 밖입니다. 리소스 폴더 안 상대 경로나 호 저장소 public/sparklab · 리소스 폴더 안의 전체 경로로 적어야 합니다.`)
       continue
     }
     if (!dst) {

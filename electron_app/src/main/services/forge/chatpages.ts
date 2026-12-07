@@ -43,8 +43,8 @@ function pngsOf(rsc: string): { rel: string; file: string }[] {
 export function pagesOf(forge: Forge, code: string, rsc: string, onSlow: () => void = () => {}): Pages | null {
   const files = pngsOf(rsc)
   if (files.length < 2) return null
-  // 셈의 꼴이 바뀌면 판(v3)을 올린다 — 별 · 아직 없는 판이 없던 때 남긴 것을 그대로 읽지 않게
-  const key = ['v3', ...files.map((f) => `${f.rel}|${stamp(f.file)}`)].join('\n')
+  // 셈의 꼴이 바뀌면 판을 올린다 — 별 · 아직 없는 판(v3), 별 몸통 배율(v4), 별이 그려진 쪽(v5)이 없던 때 남긴 것을 그대로 읽지 않게
+  const key = ['v5', ...files.map((f) => `${f.rel}|${stamp(f.file)}`)].join('\n')
   const cache = path.join(forge.paths.REPO_ROOT, '_recipe', `${code}.pages.json`)
   try {
     const kept = JSON.parse(fs.readFileSync(cache, 'utf8')) as { key: string; pages: Pages }
@@ -84,6 +84,16 @@ function starLines(p: Pages): string[] {
   ]
 }
 
+/**
+ * 별 몸통으로 잰 배율의 쓰임 — figma 메모(「어포던스 기본에서 0.6x」)는 그림에 씬이 안 적혀 사람이 씬마다 알려 줘야 했다(2026-11-05 사용자 요청).
+ * 셈은 forge `gen/pagepairs.ts` `starOf`(배율 1 = 몸통 너비 235px, 9 · 10호 인터북으로 잼)
+ */
+const STAR_SCALE =
+  '「별 몸통 → 배율」은 그 그림에 그려진 별 크기로 잰 어포던스 배율이다(1 이 기본 크기). 그 별 자리로 만드는 누르는 씬의 affScale 로 그대로 쓴다. ' +
+  '리소스의 figma 메모(「어포던스 기본에서 0.6x」 같은 그림)는 어느 씬인지가 없어 이 값으로 가른다. 메모가 없는 별은 기본(1)이다. ' +
+  '잰 값이 1 도 메모 값도 아니면 끝 보고 check 에 적는다. 배율이 안 적힌 별은 같은 색 물건과 겹쳐 못 잰 것이라 그림을 보고 정한다. ' +
+  '「별은 … 에 있음」은 별 색으로 가른 것이라 「… 쪽에 더 있음」(무늬)보다 믿는다. 누르는 씬에는 그 반대쪽(별 없는 판)을 쓴다.'
+
 /** 첫 지시 · 답에 싣는 글 — 짝도 별도 없으면 빈 목록 */
 export function pageLines(p: Pages | null): string[] {
   if (!p) return []
@@ -93,11 +103,18 @@ export function pageLines(p: Pages | null): string[] {
     '## 같은 배경 그림 (앱이 픽셀로 견줌)',
     '리소스 폴더의 1920×1080 그림마다 가장 덜 다른 짝과 그 다른 자리다. 좌표는 다른 자리의 가운데이고 화면 가운데가 (0,0)이다.',
     '두 그림에서 그 자리를 열어 보고 무엇이 다른지(누를 자리 표시, 누른 뒤 효과, 바뀐 내용) 가른다. 어떻게 쓰는지는 모듈 스펙 설명(notes)을 따른다.',
+    ...(p.near.some((n) => n.diffs.some((d) => d.star)) ? [STAR_SCALE] : []),
     ...p.same.map(([a, b]) => `- ${a} 와 ${b} 는 픽셀까지 같다`),
     ...p.near.map(
       (n) =>
         `- ${n.a} ↔ ${n.b} (바뀐 칸 ${pct(n.ratio)}): ` +
-        n.diffs.map((d) => `(${d.center.x}, ${d.center.y}) ${d.box.w}×${d.box.h}${d.more ? ` ${d.more} 쪽에 더 있음` : ''}, 노란색 ${pct(d.yellow)}`).join(' / ') +
+        n.diffs
+          .map(
+            (d) =>
+              `(${d.center.x}, ${d.center.y}) ${d.box.w}×${d.box.h}${d.more ? ` ${d.more} 쪽에 더 있음` : ''}, 노란색 ${pct(d.yellow)}` +
+              (d.star ? `, 별은 ${d.star.in} 에 있음(몸통 ${d.star.w}×${d.star.h} → 배율 ${d.star.scale})` : '')
+          )
+          .join(' / ') +
         (n.cut ? ` 외 ${n.cut}곳` : '')
     ),
     ...starLines(p)

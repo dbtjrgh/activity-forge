@@ -38,7 +38,11 @@ export type Study = { subject: string; level: number; month: number; week: numbe
  * 진행판에 놓을 때 가르기(`sortpaper.ts`)와 작업대 · 대화 시작의 「다른 학습코드 기획서」 막기(`shot.ts`)가 같이 쓴다
  */
 export function planCode(text: string): string | null {
-  const m = /\(\s*MA-L(\d)-M(\d\d)-W(\d)-S(\d)\s*\)/i.exec(text)
+  // 1쪽 「모듈 ID」 칸이 있으면 그것이 주인이다 — 괄호만 보면 본문에 참고로 적은 다른 학습코드를 먼저 집는다.
+  // MAL3M09W4S2 기획서 1쪽은 제목 괄호가 줄 끝에서 `(MA-L3-M09-W4-` 로 끊기고, 「판 규격」 칸의
+  // 「3주 놀이수학(MA-L3-M09-W3-S3)의 판 사이즈」가 첫 괄호라 W3S3 기획서로 보고 작업대가 안 받았다(2026-11-12)
+  const id = /모듈\s*ID\s+MA-L(\d)-M(\d\d)-W(\d)-S(\d)(?![0-9])/i.exec(text)
+  const m = id ?? /\(\s*MA-L(\d)-M(\d\d)-W(\d)-S(\d)\s*\)/i.exec(text)
   return m ? `MAL${m[1]}M${m[2]}W${m[3]}S${m[4]}` : null
 }
 

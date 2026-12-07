@@ -50,6 +50,8 @@ export interface GuideFile {
   how: 'name' | 'set' | 'size' | 'none'
   /** 짝인 원본 이름 — `size` 면 크기가 같은 원본 전부 */
   to: string[]
+  /** 리소스 폴더에는 없고 호 저장소(`public/sparklab/<코드>`)에만 있다 — 끝낸 뒤 리소스 폴더를 정리한 학습코드 */
+  hall?: boolean
 }
 
 export interface RscGuide {
@@ -68,7 +70,7 @@ export interface RscGuide {
   plan: { names: number; note: string; missing: string[]; unsure: string[] }
   /**
    * 리소스 폴더에는 없고 호 저장소(`public/sparklab/<코드>`)에만 있어 들어온 것으로 센 파일 수 (2026-10-28).
-   * 끝낸 학습코드는 리소스 폴더를 정리해 거기에만 남는다. `mine` 에는 안 든다
+   * 끝낸 학습코드는 리소스 폴더를 정리해 거기에만 남는다. `mine` 에도 `hall: true` 로 든다(2026-11-13)
    */
   hall: number
   /**

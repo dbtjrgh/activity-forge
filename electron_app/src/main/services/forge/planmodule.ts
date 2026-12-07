@@ -5,7 +5,8 @@
  * 대화 속 Claude 가 기획서를 읽고서야 물었다. 그 사이 받을 리소스 창은 M30 원본으로 받을 그림을 보였다.
  *
  * - 읽는 셈은 `layoutfill.ts` 의 `moduleOnPage` 하나 — 진행판에 놓을 때(`sortpaper.ts`) · 배치표 채우기와 같다
- * - **다르다고 하는 것은 기획서 모듈에 모듈 폴더(또는 스펙)가 있을 때만**이다. `M30_1` · `M30_2` 는 M30 의 판이라 알리기만 한다
+ * - **다르다고 하는 것은 기획서 모듈에 모듈 폴더(또는 스펙)가 있을 때만**이다. `M30_1` · `M30_2` 는 M30 의 판이라 알리기만 한다.
+ *   배치표가 기획서 모듈의 다른 판(K32 → K32Type2)이어도 알리기만 한다(2026-12-01)
  * - 기획서 글은 `_recipe/<코드>.planmodule.json` 에 기획서 도장째 남긴다(`plansound.ts` 와 같은 꼴) — pdftotext 가 메인 스레드를 잡는다.
  *   남기는 것은 기획서에서 읽은 것뿐이다. 배치표와 견주는 것은 부를 때마다 한다 — 바꾼 뒤에도 「다름」이 남지 않게
  * - 진행판은 남긴 것만 읽는다(`keptPlanDiff`) — 진행판을 열 때 기획서를 새로 읽지 않는다
@@ -32,7 +33,8 @@ import { stamp } from './stamp'
 
 /** 기획서에서 읽은 것 — 이것만 남긴다. 읽는 꼴(`moduleOnPage`)을 고치면 `KEY` 를 올린다 */
 type Read = { module: string; plan: string; note: string }
-const KEY = 'v1'
+// v2 — 주인 학습코드를 1쪽 「모듈 ID」 칸에서 먼저 읽는다(2026-11-12, `section.ts` `planCode`)
+const KEY = 'v2'
 
 /** 견줄 과목 — 영어 기획서는 여러 호 공용이라 모듈넘버가 없다(9호 EN 기획서 둘 다 없음) */
 const SUBJECTS = new Set(['MA', 'KO'])
@@ -99,6 +101,11 @@ export function layoutModuleOf(forge: Forge, code: string): string {
 /** 기획서 모듈과 배치표 모듈 — 다른가 · 알릴 한 줄. 진행판(`keptPlanDiff`)과 작업대가 같은 셈을 쓴다 */
 export function planVsLayout(forge: Forge, code: string, planModule: string, layoutModule: string): { differs: boolean; note: string } {
   if (!planModule || !layoutModule || planModule === layoutModule) return { differs: false, note: '' }
+  // 배치표가 기획서 모듈의 다른 판이면(K32 → K32Type2) 다르다고 안 한다 — 국어 말하기 기획서는 로봇 판(짝수호)도 1쪽에 K32 로 적는다(2026-12-01, KOL1M10W2S2).
+  // 거꾸로(배치표 M30, 기획서 M30_3)는 기획서가 판을 바꾼 것이라 그대로 알린다
+  if (new RegExp(`^${planModule}(Type\\d+|_\\d+)$`).test(layoutModule)) {
+    return { differs: false, note: `배치표의 ${layoutModule} 모듈은 기획서 ${planModule} 모듈의 다른 판입니다.` }
+  }
   if (!moduleKnown(forge, code.slice(0, 2), planModule)) {
     return { differs: false, note: `기획서 모듈넘버 ${planModule}에 맞는 모듈 폴더가 없어 배치표의 ${layoutModule} 모듈을 그대로 씁니다.` }
   }

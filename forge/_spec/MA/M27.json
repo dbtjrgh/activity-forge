@@ -5,8 +5,8 @@
   "title": "캐릭터 퀴즈 + 선지 고르기",
   "summary": "이닝마다 캐릭터(또는 이미지)가 문제를 내고, 학생이 선지 중 하나를 골라 맞히는 모듈. 이닝 수 = 문제 수.",
   "reference": {
-    "moduleCommit": "cd95106669029c9beee0ed4f274927aef1211343",
-    "moduleCommitWhy": "2026-10-26 설명 글 전체를 모듈 코드와 한 줄씩 대 봤습니다(근거 줄을 다시 확인한 것만 적용). 뜻이 틀린 설명, 안 읽는 값, 고정 개수, 모듈이 실제로 등록하는 이름, 줄 번호를 바로잡았습니다.",
+    "moduleCommit": "edee5798203762b3f40a4519c01abfc4ecd7b09e",
+    "moduleCommitWhy": "2026-11-12 M27 옵션 추가(넣을 때만 켜짐)에 스펙을 맞춤",
     "module": "sparkon_common/_common/module/MA/M27",
     "activities": [
       "MAL1M02W3S2",
@@ -145,7 +145,26 @@
                     "top",
                     "bottom"
                   ],
-                  "desc": "문제 쪽이 들어오고 나가는 방향입니다. top · right · left · bottom 을 받습니다(QuizPanel.ts:191-206). 빈 글자면 슬라이드 없이 제자리에 나타나고, **키를 아예 빼면 top 으로 동작합니다**(:104-107)."
+                  "desc": "문제 쪽이 들어오고 나가는 방향입니다. top · right · left · bottom 을 받습니다(QuizPanel.ts:191-206). 빈 글자면 슬라이드 없이 제자리에 나타나고, **키를 아예 빼면 top 으로 동작합니다**(:104-107). 나가는 방향만 따로 정하려면 slideOut 을 씁니다."
+                },
+                {
+                  "key": "slideOut",
+                  "type": "enum",
+                  "optional": true,
+                  "values": [
+                    "",
+                    "left",
+                    "right",
+                    "top",
+                    "bottom"
+                  ],
+                  "desc": "문제 쪽이 나가는 방향(QuizPanel.ts close). 넣을 때만 쓰고, 안 넣으면 slide 로 들어온 쪽으로 나갑니다. 기획서 「현재 문제가 좌측으로 빠지고 우측에서 다음 문제가 들어옴」은 slide right · slideOut left 입니다. 빈 글자면 제자리에서 사라집니다."
+                },
+                {
+                  "key": "correctScale",
+                  "type": "number",
+                  "optional": true,
+                  "desc": "정답 때 문제 그림이 두 번 커졌다 돌아오는 배율(QuizPanel.ts correctSound). 안 넣으면 1.05(105%). 기획서가 110% 면 1.1. 문제를 누를 때의 통통 확대는 그대로 1.05 입니다."
                 },
                 {
                   "key": "quiz",
@@ -420,6 +439,12 @@
                         "optional": true,
                         "figma": true,
                         "desc": "정답 이펙트 위치. 없으면 선지 가운데."
+                      },
+                      {
+                        "key": "particleScale",
+                        "type": "number",
+                        "optional": true,
+                        "desc": "정답 이펙트(correct_ef) 배율(AnswerPanel.ts 생성자). 넣을 때만 쓰고, 안 넣으면 로티 원래 크기입니다. figma 메모가 「파티클 1.5배 확대」면 1.5."
                       }
                     ],
                     "desc": "칸 하나."

@@ -23,7 +23,10 @@
  * 같은 날 처음에는 뼈대 주석(「빈 액티비티입니다」) · 모듈 import 없음 · 빈 GameData 로 쟀다. 그랬더니 주석을 남긴 채 onInit 에 직접 짜서 커밋한 것과
  * AssetTable 에 리소스 두 줄을 넣어 커밋한 것까지 뼈대로 봐, 검수 완료를 막고 다시 생성하라고 했다(리뷰가 재현). 그래서 비슷한 것이 아니라 같은 것만 본다.
  * App.vue · main.ts · index.html · style.css 는 지문을 안 본다 — App.vue 는 이미 호마다 한꺼번에 고친 커밋이 지나가 꼴이 둘이고, 작업은 그 셋에 들어간다.
- * 이 꼴이 아닌 뼈대(m10 ENL1M10W1S1 같은 EN · MA 뼈대)는 m08 밖이면 여전히 못 잡는다 — 더미가 아님으로 남는다.
+ * m09 · m10 의 EN · MA · KO 뼈대(2026-11-10)도 같은 길로 잡는다 — 그 두 저장소는 뼈대를 다른 커밋(m09 b68be31 · 61c580e)이 깔아 커밋으로는 못 잰다.
+ * 못 잡던 때 MAL3M09W2S2 빈 뼈대를 작업대가 「이미 만듦」으로 봐 순서 막대에서 리소스 · 생성 · 질문 답변이 다 끝난 것으로 떴다.
+ * 지문은 그날 m01~m11 전부를 재서 더했다 — 그 지문인 125개(Activity.ts) 가운데 개발 완료는 0개였다.
+ * 이 밖의 꼴(다른 호 · 다른 뼈대)은 여전히 못 잡는다 — 더미가 아님으로 남는다.
  *
  * git 은 `lib/git.ts` 로만 부른다(셸 없이). Electron 을 import 하지 않는다(services 규칙).
  */
@@ -51,11 +54,19 @@ const TIMEOUT = 10_000
  * 뼈대를 한꺼번에 고치는 커밋이 또 지나가면 지문이 안 맞아 「빈 뼈대 아님」이 된다. 그쪽으로 틀리는 것은 안전하다 — 그때 다시 재서 더한다
  */
 const PRINTS: Record<string, readonly string[]> = {
-  'Activity.ts': ['8f8066fc12f583d19a6d13c0ebb841ac3047ccb0188f223177b24049098cab4a'],
-  'GameData.ts': ['83e20a004a8919a676e3d69dee8b4f8809019bb552d8bdb9ee817519670e6301'],
+  'Activity.ts': [
+    '8f8066fc12f583d19a6d13c0ebb841ac3047ccb0188f223177b24049098cab4a', // 누리
+    '505fc463b06d0c32d470bfde89fe96870efa78a6256eb69b5b478d0f76f4d3e7' // m09 · m10 EN · MA · KO
+  ],
+  'GameData.ts': [
+    '83e20a004a8919a676e3d69dee8b4f8809019bb552d8bdb9ee817519670e6301', // 누리
+    '8c99651c13752ab8814b70b00dd4e8c02ecab6b8ddab764b8fa2d0bf586fdfb7' // m09 · m10
+  ],
   'AssetTable.ts': [
-    '1ddcd6f556a8cd8eed4dd94842770565481f617fd9b70e895236aef5a1cc0030', // m01
-    'b45fd06e7b5fea25f5be6a911decf25a6510560ad844d95e344ad4b0160725b7' // m02~m11
+    '1ddcd6f556a8cd8eed4dd94842770565481f617fd9b70e895236aef5a1cc0030', // 누리 m01
+    'b45fd06e7b5fea25f5be6a911decf25a6510560ad844d95e344ad4b0160725b7', // 누리 m02~m11
+    'fd8ba2ff564a81e98af8f23c8f9ef4265f08ddc7572bdd5118967b23c71a94ef', // m09 · m10
+    '4a4ca053f3505787ec4e0ceaa571d8152d113c1362d2095399b12eee57b9bb9d' // m09 · m10 의 12개 — 첫 줄 주석이 `//const`(띄어쓰기 없음)
   ]
 }
 /** 누리 뼈대 폴더의 파일 — 396개 모두 이 여덟 개였다(2026-10-21). 대소문자까지 같아야 한다 */

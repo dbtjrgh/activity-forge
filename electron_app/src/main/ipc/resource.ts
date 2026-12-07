@@ -14,7 +14,9 @@ import { ipcMain, shell } from 'electron'
 import { IPC } from '../../shared/ipc'
 import type { FolderOpen, InboxResult, LeftoverTrash, OriginChoices, PageNeeds, PlanModule, Prepare, ShareLook, ShareTake, SortedInbox } from '../../shared/forge'
 import { pageNeedsOf } from '../services/forge/chatpages'
+import { figmaUrl } from '../services/forge/figmalink'
 import { hallFolder } from '../services/forge/hallfolder'
+import { loadForge } from '../services/forge/runtime'
 import { takeInbox } from '../services/forge/inbox'
 import { planModuleFor, usePlanModule } from '../services/forge/planmodule'
 import { sortPlans } from '../services/forge/sortplan'
@@ -62,6 +64,16 @@ export function registerResourceIpc(): void {
     if (!found.ok) return found
     const why = await shell.openPath(found.dir)
     return why ? { ok: false, error: `폴더를 열지 못했습니다: ${why}` } : found
+  })
+
+  // figma 섹션 열기 — 렌더러는 학습코드만 보낸다, 주소는 메인이 배치표 옆 figma.json 으로 짠다
+  ipcMain.handle(IPC.forgeFigmaOpen, async (_e, code: unknown): Promise<FolderOpen> => {
+    const ok = normalizeCode(String(code ?? ''))
+    if (!ok) return { ok: false, error: badCode(code).error ?? '' }
+    const url = figmaUrl((await loadForge()).paths.REPO_ROOT, ok)
+    if (!url) return { ok: false, error: '이 학습코드의 figma 링크가 WBS 표에 없습니다.' }
+    await shell.openExternal(url)
+    return { ok: true, dir: url }
   })
 
   /**

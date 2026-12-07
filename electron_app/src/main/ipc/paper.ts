@@ -11,7 +11,7 @@ import { isAbsolute } from 'node:path'
 import { clipboard, ipcMain, nativeImage } from 'electron'
 import { IPC } from '../../shared/ipc'
 import type { ShotResult, ShotsResult, ThumbsResult } from '../../shared/forge'
-import { addShotFile, dropOneShot, dropShot, plansOf, putShot, rscOf, shotsOf } from '../services/forge/shot'
+import { addShotFile, dropOneShot, dropShot, hallRscOf, plansOf, putShot, rscOf, shotsOf } from '../services/forge/shot'
 import { isPaper } from '../services/forge/pasted'
 import { movePaper } from '../services/forge/papermove'
 import { normalizeCode } from './answers'
@@ -100,9 +100,14 @@ export function registerPaperIpc(): void {
     if (!Array.isArray(files)) return { thumbs: {}, truncated: false, error: '파일 목록을 읽지 못했습니다.' }
     const safe = files.filter(isRscName)
     try {
+      const want = safe.slice(0, THUMBS_MAX)
       const dir = await rscOf(ok)
-      if (!hasDir(dir)) return { thumbs: {}, truncated: false }
-      return { thumbs: thumbsOf(dir, safe.slice(0, THUMBS_MAX)), truncated: safe.length > THUMBS_MAX }
+      const thumbs = hasDir(dir) ? thumbsOf(dir, want) : {}
+      // 리소스 폴더에 없는 그림은 호 저장소에서 — 끝낸 뒤 리소스 폴더를 정리하면 거기에만 남는다(2026-11-13)
+      const rest = want.filter((f) => !thumbs[f])
+      const hall = rest.length ? await hallRscOf(ok) : ''
+      if (hall && hasDir(hall)) Object.assign(thumbs, thumbsOf(hall, rest))
+      return { thumbs, truncated: safe.length > THUMBS_MAX }
     } catch (error) {
       return { thumbs: {}, truncated: false, error: toMessage(error) }
     }

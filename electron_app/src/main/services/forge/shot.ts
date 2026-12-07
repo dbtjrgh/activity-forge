@@ -221,3 +221,9 @@ export async function rscOf(code: string): Promise<string> {
   const forge = await loadForge()
   return forge.files.rscDir(code) ?? ''
 }
+
+/** 호 저장소의 이 학습코드 리소스 자리(`public/sparklab/<코드>`) — 리소스 폴더를 정리한 뒤 썸네일을 거기서 그린다 */
+export async function hallRscOf(code: string): Promise<string> {
+  const forge = await loadForge()
+  return forge.common.rscOfDone(code)
+}

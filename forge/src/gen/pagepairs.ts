@@ -25,7 +25,18 @@ export type PageBox = { x: number; y: number; w: number; h: number };
  * `yellow` 바뀐 칸 가운데 노란 칸의 몫(무늬가 더 많은 쪽에서), `fill` 상자 안을 바뀐 칸이 채운 몫(테두리 · 흩어진 파티클은 작다),
  * `more` 무늬(가장자리)가 더 많은 쪽 — 별 · 효과는 밋밋한 칸 위에 얹힌다. 못 가르면 null
  */
-export type PageDiff = { box: PageBox; center: { x: number; y: number }; yellow: number; fill: number; more: string | null };
+export type PageDiff = {
+  box: PageBox;
+  center: { x: number; y: number };
+  yellow: number;
+  fill: number;
+  more: string | null;
+  /**
+   * 어포던스 별 몸통(`STAR_BODY` 색)이 한쪽에만 있으면 그 너비 · 높이 · 어림 배율(MIB affScale 꼴)과 별이 그려진 쪽(`in`) — 없으면 빠진다.
+   * `more`(무늬가 많은 쪽)는 별 쪽을 거꾸로 가리킬 때가 있다 — 10호 MAL3M09W1S1 2-1 은 별 없는 판을 가리켜 대화가 별 판을 장면에 썼다
+   */
+  star?: { w: number; h: number; scale: number; in: string };
+};
 /** 배경이 같고 몇 자리만 다른 두 그림. `ratio` 바뀐 칸의 몫. `diffs` 는 큰 것부터, `cut` 은 그 밖에 더 있던 덩어리 수 */
 export type PageNear = { a: string; b: string; ratio: number; diffs: PageDiff[]; cut: number };
 export type PagePairs = {
@@ -57,6 +68,18 @@ const SIDE = 1.5;
 const LIGHT = 20;
 /** 짝 하나에 싣는 덩어리 수 */
 const DIFFS_MAX = 6;
+/**
+ * 어포던스 별 몸통 색과 배율 1 일 때의 몸통 너비(2026-11-05). figma 는 씬마다 「어포던스 기본에서 0.6x」 처럼 배율을 메모로만 적고
+ * 메모 그림에는 어느 씬인지가 없다 — 그림에 그려진 별 크기로 가른다. 9호 MAL2M08W1S1(142px → 0.6, 188px → 0.8)과
+ * 10호 MAL3M09W1S1 · MAL2M09W1S1 · MAL2M09W3S1 이 몸통 너비 140 · 188 · 235px 세 가지로만 나와 235px 를 1 로 둔다.
+ * 빛 번짐은 색이 옅어 빠지고, 옆의 노란 물건(회전목마 지붕 · 장갑)도 이 색이 아니라 안 섞인다
+ */
+const STAR_BODY = { r: 252, g: 255, b: 74 };
+const STAR_BASE = 235;
+/** 몸통 픽셀이 이보다 적으면 별이 아니다(배율 0.4 별도 6천 픽셀쯤) */
+const STAR_MIN_PX = 1500;
+/** 몸통이 그 상자를 이만큼은 채워야 별이다 */
+const STAR_FILL = 0.4;
 
 type Small = { rel: string; bmp: Bitmap; px: Uint8Array; marks: PageMarks };
 
@@ -192,6 +215,47 @@ function yellowShare(px: Uint8Array, cells: number[]): number {
 
 const r2 = (n: number): number => Math.round(n * 100) / 100;
 
+const isBody = (d: Uint8Array, o: number): boolean =>
+  Math.abs((d[o] as number) - STAR_BODY.r) <= 6 && (d[o + 1] as number) >= STAR_BODY.g - 6 && Math.abs((d[o + 2] as number) - STAR_BODY.b) <= 12;
+
+/** 그 상자에서 한쪽에만 있는 별 몸통의 크기 — 원본 크기에서 센다. 별 몸통이 없으면 undefined */
+function starOf(a: Small, b: Small, box: PageBox): PageDiff["star"] {
+  let best: { n: number; w: number; h: number; bottom: boolean; in: string } | undefined;
+  for (const [side, other] of [
+    [a, b],
+    [b, a]
+  ] as const) {
+    const s = side.bmp;
+    const o = other.bmp;
+    let n = 0;
+    let x0 = W;
+    let y0 = H;
+    let x1 = -1;
+    let y1 = -1;
+    for (let y = box.y; y < Math.min(H, box.y + box.h); y++) {
+      for (let x = box.x; x < Math.min(W, box.x + box.w); x++) {
+        const at = (y * W + x) * 4;
+        if (!isBody(s.data, at) || isBody(o.data, at)) continue;
+        n++;
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+    }
+    if (n >= STAR_MIN_PX && (!best || n > best.n)) best = { n, w: x1 - x0 + 1, h: y1 - y0 + 1, bottom: y1 >= H - 2, in: side.rel };
+  }
+  if (!best) return undefined;
+  // 별 몸통은 높이가 너비의 0.96 배쯤이다(140×135 · 188×180 · 235×226). 그 꼴이 아니면 같은 색 물건이 섞였거나(9 · 10호
+  // MAL2M09W1S1 2-1 선물 209×182) 같은 색 위에 그려져 조각만 잡힌 것(7-1 방울 123×16)이라 배율을 내지 않는다.
+  // 화면 아래에 걸린 별은 높이만 잘린다(MAL3M09W1S1 5-10 은 188×156) — 너비로 잰다
+  const ratio = best.h / best.w;
+  if (ratio > 1.15 || (ratio < 0.9 && !best.bottom)) return undefined;
+  // 별 몸통은 상자의 절반 남짓을 채운다(140×135 에 약 1만 픽셀). 같은 색 동그라미 테두리(기준 표시, MAL3M09W1S1 2-1 빨강 손 131×131)는 속이 비어 2할쯤이다
+  if (best.n / (best.w * best.h) < STAR_FILL) return undefined;
+  return { w: best.w, h: best.h, scale: Math.round((best.w / STAR_BASE) * 10) / 10, in: best.in };
+}
+
 function diffOf(a: Small, b: Small, cells: number[]): PageDiff {
   const box = boxOf(cells);
   const ta = texture(a.bmp, box);
@@ -203,12 +267,14 @@ function diffOf(a: Small, b: Small, cells: number[]): PageDiff {
     const lb = lightOf(b.px, cells);
     more = la > lb + LIGHT ? a : lb > la + LIGHT ? b : null;
   }
+  const star = starOf(a, b, box);
   return {
     box,
     center: { x: Math.round(box.x + box.w / 2 - W / 2), y: Math.round(box.y + box.h / 2 - H / 2) },
     yellow: r2(yellowShare((more ?? a).px, cells)),
     fill: r2(cells.length / ((box.w / S) * (box.h / S))),
-    more: more?.rel ?? null
+    more: more?.rel ?? null,
+    ...(star ? { star } : {})
   };
 }
 

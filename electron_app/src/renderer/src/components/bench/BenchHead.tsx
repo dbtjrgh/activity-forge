@@ -33,6 +33,10 @@ function BenchHead({
     const r = await window.api.forgeHallFolder(data.code, kind)
     setNote(r.ok ? '' : `${label}: ${r.error}`)
   }
+  const openFigma = async (): Promise<void> => {
+    const r = await window.api.forgeFigmaOpen(data.code)
+    setNote(r.ok ? '' : `figma: ${r.error}`)
+  }
   const openRsc = (): void => {
     setNote('')
     onOpenRsc()
@@ -60,6 +64,10 @@ function BenchHead({
           )}
           <button className="ghost" onClick={() => void openHall('activity', '액티비티 폴더')} title={`src/activity/${data.code}`}>
             액티비티 폴더
+          </button>
+          {/* figma 섹션 — API 가 잠겨도 사람이 들어가 내보내게(2026-11-30) */}
+          <button className="ghost" onClick={() => void openFigma()} title="이 학습코드의 figma 섹션을 엽니다">
+            figma 열기
           </button>
         </span>
         <button className="ghost" onClick={onReload} disabled={busy}>

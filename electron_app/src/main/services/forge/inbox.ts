@@ -76,8 +76,8 @@ export async function takeInbox(
 
   // ─ ③ 복사하고 양쪽 크기를 견준다. 덮어쓰기면 이름은 같고 내용이 다른 것을 기존 파일은 휴지통으로 보내고 바꾼다 ─
   put(dir, plan, false, out)
-  if (overwrite) await replaceClashes(dir, out)
-  out.note = summary(out, overwrite)
+  const replaced = overwrite ? await replaceClashes(dir, out) : 0
+  out.note = summary(out, overwrite) + (replaced ? ` 이 가운데 이름이 같은 ${replaced}개는 새 파일로 바꿨습니다(기존 파일은 휴지통).` : '')
   return out
 }
 
@@ -85,19 +85,22 @@ export async function takeInbox(
  * 「덮어쓰기」면 `clash` 의 기존 파일을 **휴지통으로 보내고** 바꾼다 (2026-10-26) — 전에는 바로 덮어 되돌릴 길이 없었다(저장소 규칙 7).
  * 휴지통을 못 쓰면(Node 로만 돌 때) 안 바꾸고 `failed` 에 까닭을 담는다. 호 저장소로 따라 보내기는 git 이 되돌리므로 여태대로 `put` 이 덮는다
  */
-async function replaceClashes(dir: string, out: InboxResult): Promise<void> {
+async function replaceClashes(dir: string, out: InboxResult): Promise<number> {
   const clashes = out.clash
   out.clash = []
+  let n = 0
   for (const c of clashes) {
     const to = join(dir, ...c.rel.split('/'))
     try {
       await toTrash(to)
       copyFileSync(c.from, to)
       counted(to, { from: c.from, rel: c.rel, to: c.rel, bytes: c.theirs }, out)
+      n += 1
     } catch (error) {
       out.failed.push({ name: c.rel, from: c.from, why: toMessage(error) })
     }
   }
+  return n
 }
 
 /**

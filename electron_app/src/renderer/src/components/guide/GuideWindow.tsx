@@ -115,6 +115,9 @@ function GuideWindow({ code }: { code: string }) {
               </div>
               <span className="guide-grow" />
               {copy && <CopyButton text={listText(data, left)}>목록 복사</CopyButton>}
+              <button className="ghost" onClick={() => void window.api.forgeFigmaOpen(code)} title="이 학습코드의 figma 섹션을 엽니다">
+                figma 열기
+              </button>
               {data.exists && (
                 <button className="ghost" onClick={() => void window.api.openPath(data.dir)}>
                   폴더 열기

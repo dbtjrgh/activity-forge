@@ -115,11 +115,18 @@ export async function rscGuide(code: string): Promise<RscGuide> {
       })
     const placed = placedIn(dir, files)
     // 호 저장소에만 있는 파일도 들어온 것으로 센다 (2026-10-28) — 끝낸 학습코드는 리소스 폴더를 정리해 거기에만 남아,
-    // 할 일은 「25개가 아직 없습니다」인데 바로 아래 공유 폴더 칸은 「이미 있음 25개」였다. 빈 뼈대는 readme.md 뿐이라 안 잡힌다.
-    // 「넣은 리소스」(`mine`)에는 안 싣는다 — 썸네일 · 폴더 열기가 리소스 폴더를 본다
+    // 할 일은 「25개가 아직 없습니다」인데 바로 아래 공유 폴더 칸은 「이미 있음 25개」였다.
+    // 「넣은 리소스」(`mine`)에도 `hall` 표시로 싣는다(2026-11-13) — 정리한 뒤 돌아와 고치려니 넣은 것이 0개로 보였다.
+    // 썸네일은 리소스 폴더에 없으면 호 저장소에서 그린다(`ipc/paper.ts` forgeThumbs)
     const hallDir = forge.common.rscOfDone(code)
     const have = new Set(placed.map((f) => f.rel.toLowerCase()))
-    const hall = path.resolve(hallDir) === path.resolve(dir) ? [] : placedIn(hallDir, forge.files.listDir(hallDir).files).filter((f) => !have.has(f.rel.toLowerCase()))
+    // 빈 뼈대의 `readme.md`(자리마다 0바이트 하나)는 리소스가 아니다 — MAL3M09W2S2 빈 뼈대에 「이미 올라간 파일 3개」라 떴다(2026-11-10)
+    const hall =
+      path.resolve(hallDir) === path.resolve(dir)
+        ? []
+        : placedIn(hallDir, forge.files.listDir(hallDir).files)
+            .filter((f) => !have.has(f.rel.toLowerCase()) && !/^readme\.md$/i.test(f.name))
+            .map((f) => ({ ...f, hall: true }))
     const seen = [...placed, ...hall]
     const names = new Set(seen.map((f) => f.name.toLowerCase()))
     const pick = picked(forge.paths.REPO_ROOT, code, new Set(placed.map((f) => f.rel.toLowerCase())))
@@ -149,7 +156,7 @@ export async function rscGuide(code: string): Promise<RscGuide> {
     const gap = planGap(forge, code)
     const plan = { ...gap.plan, missing: gap.missing, unsure: gap.unsure }
     const finished = finishedAt(doneOf(forge, code).act) === true
-    return { code, module: side.module, origin: side.origin, originNote: side.note, items, plan, hall: hall.length, finished, mine: placedFiles(placed, items, side.slots, pick), dir, exists: listing?.exists ?? false }
+    return { code, module: side.module, origin: side.origin, originNote: side.note, items, plan, hall: hall.length, finished, mine: placedFiles(seen, items, side.slots, pick), dir, exists: listing?.exists ?? false }
   } catch (error) {
     return { ...blank, error: toMessage(error) }
   }

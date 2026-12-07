@@ -5,6 +5,7 @@ import { Src } from './GuideTiles'
 
 /**
  * **「넣은 리소스」** (2026-10-12, 사용자 요청) — 이번 폴더에 놓인 파일을 그대로. 원본 목록과 견주어 빼먹은 그림을 찾게 한다.
+ * 리소스 폴더를 정리한 학습코드는 호 저장소에만 남은 파일을 「호 저장소」 딱지로 같이 보인다(2026-11-13).
  * 그림은 **이번 폴더 것**으로 그린다(기본 썸네일 자리). 짝 딱지는 메인이 적은 사실만(`rscguidemine.ts`).
  * 누르는 것이 없어 단추 모양으로 안 그린다.
  */
@@ -18,7 +19,11 @@ function Pair({ file }: { file: GuideFile }) {
 }
 
 /** 마우스를 올리면 — 파일 경로와 짝인 원본 이름 */
-const titleOf = (f: GuideFile): string => (f.to.length ? `${f.rel}\n원본: ${f.to.join(', ')}` : f.rel)
+const titleOf = (f: GuideFile): string =>
+  [f.rel, f.hall ? '리소스 폴더를 정리해 호 저장소에만 있습니다.' : '', f.to.length ? `원본: ${f.to.join(', ')}` : ''].filter(Boolean).join('\n')
+
+/** 호 저장소에만 있는 파일 — 리소스 폴더 「폴더 열기」로는 안 보인다 */
+const Hall = ({ file }: { file: GuideFile }) => (file.hall ? <span className="guide-mark">호 저장소</span> : null)
 
 /** 짝인 원본이 하나로 정해질 때만 이름을 적는다 — 이름이 같으면 되풀이라 뺀다 */
 const toLine = (f: GuideFile): string => (f.how !== 'name' && f.to.length === 1 ? `→ ${f.to[0]}` : '')
@@ -27,7 +32,7 @@ export default function GuideMine({ code, files }: { code: string; files: GuideF
   const pics = files.filter((f) => f.kind === 'image')
   const other = files.filter((f) => f.kind !== 'image')
   const thumbs = useThumbs(code, pics.map((f) => f.rel))
-  if (!files.length) return <p className="state">이 학습코드 리소스 폴더에 넣은 파일이 없습니다.</p>
+  if (!files.length) return <p className="state">이 학습코드 리소스 폴더와 호 저장소에 넣은 파일이 없습니다.</p>
   return (
     <>
       {pics.length > 0 && (
@@ -46,6 +51,7 @@ export default function GuideMine({ code, files }: { code: string; files: GuideF
                 <span className="guide-meta mono">{f.w ? `${f.w}×${f.h}` : kindName(f.kind)}</span>
                 {toLine(f) && <span className="guide-to mono">{toLine(f)}</span>}
                 <Pair file={f} />
+                <Hall file={f} />
               </div>
             ))}
           </div>
@@ -63,6 +69,7 @@ export default function GuideMine({ code, files }: { code: string; files: GuideF
                 <span className="mono">{f.rel}</span>
                 <span className="sub">{kindName(f.kind)}</span>
                 <Pair file={f} />
+                <Hall file={f} />
               </li>
             ))}
           </ul>

@@ -5,7 +5,8 @@
  * 같은 모듈 완성본 목록, 공용 · 돌려 쓰는 파일 복사(`commonrsc.ts` · `carryrsc.ts`), 리소스 표(크기 · 원본과 같은 파일인가).
  * Claude 는 그것을 받아 **뜻으로 맞추는 일**(기획서 · figma 를 보고 값 · 자리 · 리소스 고르기)만 한다.
  *
- * 폴더 셋 — 쓰는 곳(호 저장소의 그 학습코드 폴더)과 읽기만 하는 곳(리소스 · 원본 · 같은 모듈 완성본 · 모듈 소스 · 스펙).
+ * 폴더 셋 — 쓰는 곳(호 저장소의 그 학습코드 폴더)과 읽기만 하는 곳(리소스 · 원본 · 같은 모듈 완성본 · 모듈 소스 · 스펙,
+ * 그리고 넓게 찾을 곳 — 모든 호 저장소의 코드 · 리소스 자리와 리소스 폴더 전체). 읽을 폴더 셈은 `chatdirs.ts`.
  *
  * Electron 을 import 하지 않는다(services 규칙).
  */
@@ -15,8 +16,12 @@ import path from 'node:path'
 import { backdropScores } from './backdrop'
 import { carriedRels } from './carrylog'
 import { carryFiles } from './chatcarry'
+import { figmaFetch, type FigmaResult } from './figmafetch'
+import { figmaScreens } from './figmascreens'
+import { toMessage } from '../../lib/errors'
 import { loreOf, type ChatLore } from './chatlore'
-import { driftOf, planDirs, planOpenOf, type PlanOpen } from './chatmodule'
+import { driftOf, planOpenOf, type PlanOpen } from './chatmodule'
+import { hoTypeOf, type HoType } from './chathotype'
 import { doneOf, hallOf, pickOthers, type Done, type VariantView } from './chatothers'
 import { pageLines, pagesOf } from './chatpages'
 import { measureBackdrop, sceneOf, type ChatScene, type OriginPick } from './chatscene'
@@ -55,10 +60,14 @@ export type ChatCtx = {
   scene: ChatScene | null
   /** 기획서 1쪽이 적은 모듈이 배치표와 다를 때 그 모듈(`chatmodule.ts`) — 이을 때도 그 폴더를 열어 주려고 여기서 잰다 */
   planModule: PlanOpen | null
+  /** 영어 칸을 앞 호들이 두 모듈 넘게 만들었을 때 그 기록과 기획서 호별 유형 표 쪽(`chathotype.ts`) */
+  hoType?: HoType | null
   /** 원본이 모듈 기본값을 덮는 별칭 · 대화로 만든 완성본의 어림 값 · figma 가 필요한 모듈인가(`chatlore.ts`) — 첫 지시에만 쓴다 */
   lore: ChatLore | null
   /** 스펙을 맞춰 본 뒤 공용 모듈에 더 새 커밋이 있나(forge `specdrift.ts`) — 대화를 시작할 때만 잰다(git 이라 비동기), 첫 지시에만 쓴다 */
   drift?: { note: string; commits: string[] } | null
+  /** figma 섹션에서 받은 그림 — 원본과 같아 빌린 것 · 다른 것(`figmafetch.ts`). 대화를 시작할 때만 받는다, 첫 지시에만 쓴다 */
+  figma?: FigmaResult | null
 }
 
 /**
@@ -66,6 +75,9 @@ export type ChatCtx = {
  * `say` 는 오래 걸리는 단계를 진행 줄에 알린다
  */
 export async function prepChat(forge: Forge, code: string, say: (line: string) => void = () => {}): Promise<ChatCtx | string> {
+  // figma 화면 — 사람이 안 붙였으면 figma 에서 받는다. 배경으로 원본을 고르기 전에(`figmascreens.ts`). 실패해도 대화는 시작한다
+  const screens = await figmaScreens(forge, code, say).catch((e: unknown) => `figma 화면을 받지 못했습니다. ${toMessage(e)}`)
+  if (screens) say(screens)
   const failed = await measureBackdrop(forge, code, () => say('figma 화면과 원본 후보의 배경을 비교하고 있습니다.'))
   if (failed) say(failed)
   const pick = originNow(forge, code)
@@ -79,12 +91,18 @@ export async function prepChat(forge: Forge, code: string, say: (line: string) =
   const rsc = ctx.rsc
   const files = await carryFiles(forge, code, pick, rsc)
   if (typeof files === 'string') return files
+  // figma 그림 — 원본과 같은 것은 원본 파일을 빌려 놓는다. 리소스 표보다 먼저(빌린 파일이 표에 보이게). 실패해도 대화는 시작한다
+  const figma = await figmaFetch(forge, code, ctx.origin.rsc, ctx.origin.code, say).catch((e: unknown): FigmaResult => ({
+    note: `figma 그림을 받지 못했습니다. ${toMessage(e)}`, borrowed: [], kept: [], fresh: [], changed: [], missing: [], doubt: [], requests: 0
+  }))
+  if (figma.note) say(figma.note)
   return {
     ...ctx,
+    figma,
     shots: shotsOf(rsc),
     plans: plansOf(rsc),
     table: rscTable(forge, rsc, ctx.origin.rsc, files.recipe).text,
-    carried: [...carriedRels(forge.paths.REPO_ROOT, code)].sort(),
+    carried: [...carriedRels(forge.paths.REPO_ROOT, code)].filter((r) => !figma.borrowed.includes(r)).sort(),
     pages: pageLines(pagesOf(forge, code, rsc, () => say('같은 배경 그림을 비교하고 있습니다.'))),
     lore: loreOf(forge, ctx),
     drift: await driftOf(forge, ctx)
@@ -131,6 +149,7 @@ export function ctxOf(forge: Forge, code: string, pick: OriginPick): ChatCtx | s
     variants,
     scene: sceneOf(forge, code, pick, scores),
     planModule: planOpenOf(forge, code, module),
+    hoType: hoTypeOf(forge, code, rsc),
     lore: null
   }
 }
@@ -139,7 +158,7 @@ export function ctxOf(forge: Forge, code: string, pick: OriginPick): ChatCtx | s
  * 리소스 폴더의 파일 전부(figma 화면 `_figma` · 기획서 `_plan` 포함)를 `이름|도장`으로 — 대화 중에 사람이 넣은 것을 가리려고 차례마다 떠 둔다.
  * 2026-10-08 첫 시험에서 대화를 시작하고 2분 뒤에 figma 화면을 붙였는데, Claude 는 모른 채 「figma 화면이 없다」고 물었다.
  * 도장(크기 · 수정 시각)까지 두는 것은 같은 이름으로 바꿔 넣은 것도 알리려고다.
- * 사람이 붙인 그림(`_chat`, 맨 위) · 크기를 줄이기 전 원래 것(`_원본`, 어느 깊이든 — figma 화면도 `_figma/_원본` 에 둔다)은 뺀다
+ * 사람이 붙인 그림(`_chat`, 맨 위) · 크기를 줄이기 전 원래 것(`_원본`, 어느 깊이든 — figma 화면도 `_figma/_원본` 에 둔다)· 앱이 figma 에서 받아 둔 것(`_figmaapi`, 맨 위 — 다시 열 때마다 목록을 새로 써 「바뀐 파일」로 알린다)은 뺀다
  */
 export function inputsOf(rsc: string): string[] {
   const out: string[] = []
@@ -152,7 +171,7 @@ export function inputsOf(rsc: string): string[] {
     }
     for (const e of names) {
       const next = rel ? `${rel}/${e.name}` : e.name
-      if (e.isDirectory() && (e.name === '_원본' || (!rel && e.name === '_chat'))) continue
+      if (e.isDirectory() && (e.name === '_원본' || (!rel && (e.name === '_chat' || e.name === '_figmaapi')))) continue
       if (e.isDirectory()) walk(next)
       else out.push(`${next}|${stamp(path.join(rsc, next))}`)
     }
@@ -178,10 +197,4 @@ export function diffInputs(before: string[] | undefined, now: string[]): { added
     gone: [...old.keys()].filter((r) => !cur.has(r)),
     changed: [...cur].filter(([r, s]) => Boolean(old.get(r)) && old.get(r) !== s).map(([r]) => r)
   }
-}
-
-/** Claude 가 읽기만 할 폴더 — 있는 것만 */
-export function readDirsOf(ctx: ChatCtx): string[] {
-  const dirs = [ctx.rsc, ctx.origin.act, ctx.origin.rsc, ...ctx.others.flatMap((o) => [o.act, o.rsc]), ctx.moduleDir, path.dirname(ctx.specFile), ...planDirs(ctx.planModule)]
-  return [...new Set(dirs)].filter((d) => d && fs.existsSync(d))
 }

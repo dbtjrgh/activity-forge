@@ -13,8 +13,9 @@ import { useDropped } from '../lib/dropbus'
  * 해 볼 수 있다」는 뜻이라, 또 누르게 할 까닭이 없다(3단계와 같은 결).
  *
  * **안 들어간 것을 감추지 않는다.** 갈래를 못 가린 것·다른 차시 이름이
- * 붙은 것·이름이 같은데 내용이 다른 것은 그대로 두고 목록으로 보인다.
- * 덮어쓰기는 사람이 한 번 더 눌러야 한다.
+ * 붙은 것은 그대로 두고 목록으로 보인다.
+ * **이름이 같은데 내용이 다른 것은 놓는 대로 바꾼다** — 기존 파일은 휴지통으로(2026-12-01 사용자 「알아서 바꿔져서 넣어지던가 해라」).
+ * 전에는 그대로 두고 「덮어쓰기」를 한 번 더 눌러야 했다. 사람이 같은 이름을 놓는 것은 거의 늘 새 판을 넣으려는 것이었다.
  */
 function RscDrop({
   code,
@@ -60,7 +61,7 @@ function RscDrop({
         pending.current = [...pending.current, ...paths]
         return
       }
-      void send(paths, false)
+      void send(paths, true)
     },
     [busy, going, send]
   )
@@ -69,7 +70,7 @@ function RscDrop({
     if (busy || going || !pending.current.length) return
     const paths = pending.current
     pending.current = []
-    void send(paths, false)
+    void send(paths, true)
   }, [busy, going, send])
 
   return (

@@ -70,6 +70,7 @@ export const IPC = {
   forgeResourceDir: 'forge:resourceDir',
   /** 그 학습코드의 호 저장소 폴더(액티비티 · 리소스)를 탐색기로 연다 — 만들지 않는다 */
   forgeHallFolder: 'forge:hallFolder',
+  forgeFigmaOpen: 'forge:figmaOpen',
   /** 학습코드 하나로 「묻지 않고 알 수 있는 것」을 한 번에 받는다 */
   forgePrepare: 'forge:prepare',
   /**

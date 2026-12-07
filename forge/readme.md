@@ -48,7 +48,7 @@ src/main.ts        명령 진입점
 src/gen/           양산기 본체 (스펙 검사 · 생성 · figma 화면 그림 찾기 · 화면 ui)
 src/tool/          check:spec · check:repro · check:odd (공개본은 이 셋을 이루는 13개만)
 src/util/          activityModules.ts — Activity.ts 의 import 에서 모듈을 읽는 파서
-_spec/             모듈 스펙 134장 (영어 38 · 수학 49 · 국어 36 · 누리 9 · 공용 2)
+_spec/             모듈 스펙 135장 (영어 38 · 수학 50 · 국어 36 · 누리 9 · 공용 2)
 _layout/           과목 · 호별 모듈 배치표 (공개본에는 없음)
 _recipe/           만들 때마다 떨어지는 산출물과 대화 기록. 커밋하지 않습니다
 ```

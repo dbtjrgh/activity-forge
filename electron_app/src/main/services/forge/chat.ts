@@ -25,6 +25,7 @@ import { blocked } from './chatfinish'
 import { startGate } from './chatgate'
 import { loreOf } from './chatlore'
 import { planSaid, variantSaid } from './chatmodule'
+import { hoTypeSaid } from './chathotype'
 import { pageLines, pagesOf, picsMoved } from './chatpages'
 import { diffInputs, inputsOf, prepChat, type ChatCtx } from './chatprep'
 import { ctxFor, ctxs, reopened } from './chatresume'
@@ -73,6 +74,7 @@ export async function chatStart(code: string, force = false): Promise<ChatInfo> 
     const others = ctx.others.map((o) => o.code).join(', ')
     const said = [
       planSaid(ctx),
+      hoTypeSaid(ctx),
       `원본으로 ${ctx.origin.code} 학습코드를 추천했습니다.${others ? ` 같은 모듈 완성본 ${others} 도 함께 열어 줍니다.` : ''}`,
       sceneSaid(ctx.scene),
       variantSaid(ctx),

@@ -14,6 +14,8 @@ import path from 'node:path'
 import type { ChatChecks, ChatQuestion, ChatTurn } from '../../../shared/forge'
 import type { ChatCtx } from './chatprep'
 import { planLines } from './chatmodule'
+import { figmaLines } from './figmafetch'
+import { hoTypeLines } from './chathotype'
 import { driftLines, FIGMA_REDO, folderLines, howLines, loreLines, noShotLines } from './chatrules'
 import { sceneLines } from './chatscene'
 
@@ -47,6 +49,7 @@ export function firstBrief(c: ChatCtx, notes: ChatTurn[] = []): string {
     '일하는 동안 쓰는 글(무엇을 읽고 무엇을 하는지)도 한국어로 짧게 쓴다 — 사람이 진행 줄로 본다.',
     '너는 이 학습코드의 호 저장소 폴더 안에서 일한다. 지금 작업 폴더가 그 폴더이고, 쓸 수 있는 곳은 여기뿐이다.',
     ...planLines(c),
+    ...hoTypeLines(c),
     '',
     '## 폴더',
     `- 작업 폴더(쓰기): ${rel(c.act)} — 지금은 빈 뼈대다. GameData.ts · AssetTable.ts · Activity.ts 를 쓴다`,
@@ -69,6 +72,7 @@ export function firstBrief(c: ChatCtx, notes: ChatTurn[] = []): string {
     '리소스 표(탭 구분 — 파일, 그림 크기, 원본 같은 이름 파일과 바이트가 같은가, 원본에서 쓰던 별칭):',
     c.table,
     ...c.pages,
+    ...figmaLines(c.figma),
     ...noteLines(c, notes),
     ...howLines(),
     '',

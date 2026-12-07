@@ -1,0 +1,368 @@
+{
+  "specVersion": 1,
+  "module": "M40",
+  "subject": "MA",
+  "title": "원형 조작부를 돌리며 상태 변화 자유 탐색(낮 · 밤 / 사계절 / 시계)",
+  "summary": "시계 모양 원형 조작부를 직접 돌리며 낮 · 밤, 사계절, 시각의 변화를 자유롭게 살펴본다. 이닝 · 정오답이 없는 단일 자유 탐색이다. 타입마다 정한 경험 조건을 채우면 요약 내레이션 뒤 완료 버튼이 Fade in 하고, 탐색은 계속된다. 완료 버튼을 눌러야 EOP 로 간다.",
+  "variantKey": {
+    "path": "activityType",
+    "note": "dial 은 외곽 손잡이를 돌려 배경을 cross-fade(낮 · 밤, 사계절), clock 은 긴바늘을 돌려 시각을 30분씩(실제 시계). 쓰는 자리와 리소스가 다릅니다.",
+    "why": "M40.ts init 이 activityType === \"clock\" 이면 component/Clock.ts, 아니면 component/Dial.ts 를 만듭니다. 11호 MAL1M10W2S3 · MAL3M10W1S3 이 dial, MAL3M10W3S3 이 clock(2026-11-30)."
+  },
+  "reference": {
+    "moduleCommit": "064a411d7a5dd81b4a46771d566dfeb9718e27a6",
+    "moduleCommitWhy": "2026-11-30 모듈 코드와 맞춰 봤습니다.",
+    "module": "sparkon_common/_common/module/MA/M40",
+    "activities": [
+      "MAL1M10W2S3",
+      "MAL3M10W1S3",
+      "MAL3M10W3S3"
+    ],
+    "doc": "sparkon_common/_common/module/MA/M40/README.md — 흐름은 §1, 판정과 사용자 결정은 §2, 좌표는 §5, 리소스 배치는 §6, GameData 규칙과 양산 체크리스트는 §7.",
+    "note": "기획서 셋(11호 Lv1 2주 S3 낮 · 밤, Lv3 1주 S3 사계절, Lv3 3주 S3 실제 시계, 다른 개발자 2026-09-04)으로 2026-11-30 처음 만든 모듈입니다. 세 학습코드는 이닝 데이터가 아니라 타입이 다릅니다. 그림은 사용자가 figma 에서 받아 넣었습니다(2026-11-30). 시계 · 디지털 · 완료 버튼 자리는 사계절 · 시계 figma 화면(같은 날)에서 쟀습니다."
+  },
+  "codegen": {
+    "hooks": {
+      "onLoad": [
+        "M40.addAsset();"
+      ],
+      "onInit": [
+        "this.addChild(M40.handle);",
+        "await M40.handle.init(quizData);"
+      ],
+      "onStart": [
+        "await M40.handle.start();",
+        "await M40.handle.play();",
+        "await M40.handle.finish();",
+        "await SparkApp.eop.show(1);"
+      ],
+      "onAffordanceOn": [
+        "M40.handle.onAffordanceOn();"
+      ],
+      "onAffordanceCanceled": [
+        "M40.handle.onAffordanceCanceled();"
+      ],
+      "onResize": [
+        "M40.handle.onResize();"
+      ]
+    },
+    "gameDataExport": "quizData",
+    "extends": {
+      "symbol": "ActivityBase",
+      "from": "@_common/sparkLib/ActivityBase"
+    },
+    "imports": [
+      {
+        "symbol": "SparkApp",
+        "from": "@_common/sparkLib/Application"
+      },
+      {
+        "symbol": "M40",
+        "from": "@_common/module/MA/M40/M40"
+      }
+    ]
+  },
+  "assets": {
+    "providedByModule": {
+      "note": "M40.addAsset() 이 등록하므로 액티비티 AssetTable 에 다시 넣지 말 것([Resolver] already has key 경고와 함께 덮입니다). BGM · 터치 효과음(뽁)은 resource_common/common/module/MA/M40, 완료 버튼은 E11 의 complete_btn.png 를 같이 씁니다. 15초 손가락은 M40/image/finger.png, 다이얼 외곽 손잡이(빨간 동그라미 110x110)는 세 학습코드가 같은 그림이라 M40/image/dial_handle.png 한 벌(2026-11-30 사용자 「모듈 공용 하나」).\n\n도우미 대사(affordance)는 공통 MainCharacter 가 등록합니다. 메뉴 · EOP 소리는 공통 UI 몫입니다.\n\n가이드 내레이션 SL_ma_m40_guide_nar01 · 02 는 Lv1 · Lv3 가 이름은 같고 파일이 달라 학습코드 AssetTable 에 둡니다. 영상 안 소리라 모듈 코드는 부르지 않습니다.",
+      "image": [
+        "m40_done_btn",
+        "m40_dial_handle",
+        "m40_finger"
+      ],
+      "sound": [
+        "bgm",
+        "SL_ma_com_sfx01"
+      ],
+      "lottie": []
+    },
+    "required": [
+      {
+        "alias": "dial_board",
+        "kind": "image",
+        "fixedAlias": true,
+        "aliasMayBeOff": "dial 타입만 씁니다(clock 학습코드에는 없음).",
+        "note": "dial — 원형 안내판 814x814(낮 · 밤 2분할, 사계절 X자 4분할). 회전하지 않는 고정 그림, layout.center 에 가운데를 맞춥니다."
+      },
+      {
+        "alias": "bg",
+        "kind": "image",
+        "fixedAlias": true,
+        "aliasMayBeOff": "clock 타입만 씁니다(dial 학습코드에는 없음).",
+        "note": "clock — 시간대 의미 없는 밝은 방 배경 1종(고정). 3840x2160 bleed, 스케일 1."
+      },
+      {
+        "alias": "clock_face",
+        "kind": "image",
+        "fixedAlias": true,
+        "aliasMayBeOff": "clock 타입만 씁니다(dial 학습코드에는 없음).",
+        "note": "clock — 숫자 1~12 · 눈금 판 814x814(노란 테두리). layout.center 에 가운데를 맞춥니다."
+      },
+      {
+        "alias": "clock_hand_short",
+        "kind": "image",
+        "fixedAlias": true,
+        "aliasMayBeOff": "clock 타입만 씁니다(dial 학습코드에는 없음).",
+        "note": "clock — 짧은바늘(빨강 72x166). 12 를 가리키게, 돌 축이 아래 끝 가운데."
+      },
+      {
+        "alias": "clock_hand_long",
+        "kind": "image",
+        "fixedAlias": true,
+        "aliasMayBeOff": "clock 타입만 씁니다(dial 학습코드에는 없음).",
+        "note": "clock — 긴바늘(파랑 48x260). 12 를 가리키게, 돌 축이 아래 끝 가운데."
+      },
+      {
+        "alias": "clock_pin",
+        "kind": "image",
+        "fixedAlias": true,
+        "aliasMayBeOff": "clock 타입만 씁니다(dial 학습코드에는 없음).",
+        "note": "clock — 중심축(60x60). 바늘 위에 놓입니다."
+      },
+      {
+        "alias": "digital_frame",
+        "kind": "image",
+        "fixedAlias": true,
+        "aliasMayBeOff": "clock 타입만 씁니다(dial 학습코드에는 없음).",
+        "note": "clock — 디지털 시계 틀 444x232. 숫자는 모듈이 7세그먼트로 그립니다(component/SevenSeg.ts, 조각 크기 · 색은 figma 조각을 잰 값)."
+      }
+    ]
+  },
+  "gameData": {
+    "root": "quizData",
+    "fields": [
+      {
+        "key": "activityType",
+        "type": "enum",
+        "required": true,
+        "values": [
+          "dial",
+          "clock"
+        ],
+        "desc": "dial = 외곽 손잡이 회전 · 배경 cross-fade(Lv1 낮 · 밤, Lv3 사계절). clock = 긴바늘 직접 조작 · 시각 30분 단위(Lv3 실제 시계)."
+      },
+      {
+        "key": "instruction",
+        "type": "asset:sound",
+        "required": true,
+        "desc": "활동 지시문. 끝날 때까지 조작을 막습니다. 예 「시계의 손잡이를 움직이며 낮과 밤의 모습을 살펴보자.」(SL_ma_138_s3_nar01)"
+      },
+      {
+        "key": "summary",
+        "type": "asset:sound",
+        "required": true,
+        "desc": "완료 요약 내레이션. 완료 조건을 채우면 한 번만, 그동안 조작을 막고 끝나면 완료 버튼이 Fade in 합니다. 예 「낮이 지나면 밤이 오고, 밤이 지나면 다시 낮이 와.」(nar04)"
+      },
+      {
+        "key": "stops",
+        "type": "array",
+        "requiredIf": "activityType 이 dial",
+        "optional": true,
+        "minLength": 2,
+        "minLengthWhy": "처음 상태와 다른 상태가 하나는 있어야 돌려 볼 것이 있습니다. 낮 · 밤은 넷(낮 · 전환 · 밤 · 전환), 사계절은 넷.",
+        "desc": "dial 의 기준점. 각도 차례대로 적고 첫 기준점이 처음 상태이자 완료 기준점입니다. 원 둘레를 15° 칸 24개로 나눠 손잡이가 지나간 칸을 세고, 둘레를 빠짐없이 지난 뒤 첫 기준점 ± doneRange 에서 손을 떼면 완료입니다(2026-11-30 사용자). 기준점은 그림 섞기와 상태 내레이션에 씁니다.",
+        "of": {
+          "key": "",
+          "type": "object",
+          "fields": [
+            {
+              "key": "angle",
+              "type": "number",
+              "required": true,
+              "desc": "기준각(위 0°, 시계 방향 +). 낮 · 밤 0 · 90 · 180 · 270(낮 · 전환 · 밤 · 전환), 사계절 0 · 90 · 180 · 270(봄 · 여름 · 가을 · 겨울)."
+            },
+            {
+              "key": "image",
+              "type": "asset:image",
+              "required": true,
+              "desc": "그 상태의 배경(같은 장소, 오브젝트 좌표가 같은 그림). 같은 그림을 두 기준점이 써도 됩니다(낮 · 밤의 전환 bg_dusk 를 90° · 270° 에). 3840x2160 bleed, 스케일 1."
+            },
+            {
+              "key": "key",
+              "type": "string",
+              "optional": true,
+              "desc": "상태 이름(day · night · spring …). 상태 내레이션을 한 번만 내는 열쇠입니다. 같은 key 는 한 번만 냅니다."
+            },
+            {
+              "key": "narration",
+              "type": "asset:sound",
+              "optional": true,
+              "desc": "상태 내레이션. 기준점 ± holdRange 에서 손을 떼면 처음 한 번만 냅니다. 첫 기준점 것은 지시문 뒤에 냅니다. 전환 기준점은 비웁니다."
+            }
+          ]
+        }
+      },
+      {
+        "key": "holdRange",
+        "type": "number",
+        "optional": true,
+        "default": 15,
+        "defaultWhy": "기획은 완료 범위만 0°±15° 로 정했고 다른 대표 범위가 없어 같게 둠(2026-11-30 사용자 「기준각 ±15°, 사이는 고르게」).",
+        "desc": "dial — 기준점 ± 이 각도 안은 그 그림 100%, 그 안에서 손을 떼면 상태 내레이션. 사이는 각도에 따라 고르게 섞습니다."
+      },
+      {
+        "key": "doneRange",
+        "type": "number",
+        "optional": true,
+        "default": 15,
+        "defaultWhy": "기획 「상단 낮(봄) 범위 0°±15°」.",
+        "desc": "dial — 완료 범위(첫 기준점 ± 이 각도)."
+      },
+      {
+        "key": "initialTime",
+        "type": "string",
+        "requiredIf": "activityType 이 clock",
+        "optional": true,
+        "default": "3:00",
+        "defaultWhy": "기획 p-8 「시침과 분침이 겹치지 않아 형태가 잘 보이는 초기값」.",
+        "desc": "clock — 처음 시각(h:00 또는 h:30). 지시문 뒤 그 시각 내레이션을 내고 경험한 시각 하나로 셉니다."
+      },
+      {
+        "key": "requiredUniqueTimes",
+        "type": "number",
+        "optional": true,
+        "default": 5,
+        "defaultWhy": "기획 requiredUniqueTimes=5.",
+        "desc": "clock — 완료에 필요한 서로 다른 시각 수(처음 시각 포함). 손을 떼서 내레이션을 들은 시각만 셉니다(2026-11-30 사용자)."
+      },
+      {
+        "key": "requireOnHour",
+        "type": "bool",
+        "optional": true,
+        "default": true,
+        "defaultWhy": "기획 requireOnHour=true.",
+        "desc": "clock — 경험한 시각에 정각이 하나 이상 있어야 완료."
+      },
+      {
+        "key": "requireHalfHour",
+        "type": "bool",
+        "optional": true,
+        "default": true,
+        "defaultWhy": "기획 requireHalfHour=true.",
+        "desc": "clock — 경험한 시각에 30분이 하나 이상 있어야 완료."
+      },
+      {
+        "key": "times",
+        "type": "array",
+        "requiredIf": "activityType 이 clock",
+        "optional": true,
+        "minLength": 24,
+        "minLengthWhy": "1:00 ~ 12:30 의 30분 단위 24개를 다 돕니다. 빠진 시각은 내레이션이 없습니다.",
+        "desc": "clock — 시각마다 내레이션. 손을 떼면 그 시각 것을 매번 냅니다(같은 시각도 다시).",
+        "of": {
+          "key": "",
+          "type": "object",
+          "fields": [
+            {
+              "key": "time",
+              "type": "string",
+              "required": true,
+              "desc": "「h:00」 또는 「h:30」(h 는 1~12)."
+            },
+            {
+              "key": "narration",
+              "type": "asset:sound",
+              "required": true,
+              "desc": "그 시각 내레이션. 11호 녹음은 3:00 이 nar02 이고 30분씩 번호가 올라 1:00 이 nar22 입니다."
+            }
+          ]
+        }
+      },
+      {
+        "key": "layout",
+        "type": "object",
+        "required": true,
+        "desc": "화면 배치. 원점은 화면 가운데(1920x1080). dial 의 center · radius 는 낮 · 밤 figma 화면(2026-11-30, 2000x1125 를 0.96배)에서 잼. 시계 · 디지털 · 완료 버튼은 시계 figma 화면에서 잼.",
+        "fields": [
+          {
+            "key": "center",
+            "type": "point",
+            "required": true,
+            "figma": true,
+            "default": {
+              "x": 0,
+              "y": 0
+            },
+            "desc": "원형 조작부(안내판 · 시계판) 가운데. figma 낮 · 밤 화면에서 화면 정가운데. 시계도 같은 자리(기획 Lv3 p-7)."
+          },
+          {
+            "key": "radius",
+            "type": "number",
+            "required": true,
+            "desc": "dial — 손잡이 가운데가 도는 원의 반지름(figma 397px x 0.96 = 381). clock — 바늘 길이의 기준(긴바늘 끝 누르는 자리는 0.8배, 300 — figma 시계판 지름 811 · 긴바늘 257 에 맞음)."
+          },
+          {
+            "key": "doneButton",
+            "type": "point",
+            "required": true,
+            "figma": true,
+            "default": {
+              "x": 869,
+              "y": 449
+            },
+            "desc": "완료 버튼 가운데(고정)."
+          },
+          {
+            "key": "digital",
+            "type": "point",
+            "optional": true,
+            "figma": true,
+            "desc": "clock — 디지털 시계 프레임 가운데. 기본 (643, 224) — figma 시계 화면."
+          },
+          {
+            "key": "digitalText",
+            "type": "object",
+            "optional": true,
+            "desc": "clock — 디지털 7세그먼트 숫자. x · y 는 틀 가운데 기준(기본 0, 0), scale 기본 1, on · off 는 켜진 · 꺼진 조각 색(기본 #D3FF5A · #41296F).",
+            "fields": [
+              {
+                "key": "x",
+                "type": "number",
+                "optional": true
+              },
+              {
+                "key": "y",
+                "type": "number",
+                "optional": true
+              },
+              {
+                "key": "scale",
+                "type": "number",
+                "optional": true
+              },
+              {
+                "key": "on",
+                "type": "string",
+                "optional": true
+              },
+              {
+                "key": "off",
+                "type": "string",
+                "optional": true
+              }
+            ]
+          },
+          {
+            "key": "hourAnchor",
+            "type": "point",
+            "optional": true,
+            "desc": "clock — 짧은바늘 그림의 돌 축(0~1). 기본 (0.5, 1)."
+          },
+          {
+            "key": "minuteAnchor",
+            "type": "point",
+            "optional": true,
+            "desc": "clock — 긴바늘 그림의 돌 축(0~1). 기본 (0.5, 1)."
+          },
+          {
+            "key": "rotateHandle",
+            "type": "bool",
+            "optional": true,
+            "desc": "dial — 손잡이를 각도만큼 같이 돌리나. 기본 true."
+          }
+        ]
+      }
+    ]
+  },
+  "relations": []
+}
